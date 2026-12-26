@@ -1,6 +1,6 @@
 <img src="docs/icon.png" alt="Concrete Tracker app icon" width="192"/>
 
-# 🏗️ حاسبة العينات الخرسانية | Concrete Samples Calculator
+# 🏗️ Concrete Samples Calculator
 
 ![Android](https://img.shields.io/badge/Platform-Android-green.svg?style=flat&logo=android)
 ![Kotlin](https://img.shields.io/badge/Language-Kotlin-purple.svg?style=flat&logo=kotlin)
@@ -8,50 +8,49 @@
 ![Version](https://img.shields.io/badge/Version-v1.1.0-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)
 
-تطبيق أندرويد متكامل ومخصص للمهندسين المدنيين والمشرفين الإنشائيين لحساب مواعيد كسر مكعبات الخرسانة (7 أيام، 28 يوم، 56 يوم)، وحساب الفروق بين التواريخ، بالإضافة إلى سجل محلي كامل لتتبع عينات الخرسانة بالمشاريع.
+An Android app for civil engineers and site supervisors: it works out concrete cube test dates (7, 28 and 56 days), measures the gap between two dates, and keeps a local record of every sample on the project.
 
 ---
 
-## 📸 المميزات الرئيسية (Features)
+## 📸 Main features
 
-### 1. 🧪 حاسبة صب الخرسانة ومواعيد الكسر
-* **حساب تلقائي دقيق:** حساب تواريخ الكسر المستقبلية لمكعبات الخرسانة فور تحديد تاريخ الصب.
-* **فترات الاختبار القياسية والخاصة:**
-  * **7 أيام:** اختبار المقاومة المبكرة (~65% - 70% من المقاومة).
-  * **28 يوم:** اختبار المقاومة القياسية التصميمية (100%).
-  * **56 يوم:** اختبار العناصر الخرسانية الضخمة والأسمنت بطيء الإمهاد (~110% - 115%).
-  * **تاريخ مخصص:** إمكانية تحديد أي عدد أيام (مثل 3 أو 14 أو 90 يوماً).
-* **عداد تنازلي وحالة الكسر:** توضيح الأيام المتبقية أو المنقضية لكل موعد كسر مع حالة ملونة واضحة.
-* **حفظ بيانات الصبة:** تسجيل اسم المشروع، العنصر الإنشائي (سقف، أعمدة، قواعد)، رتبة الخرسانة (مثل C30/C35)، عدد المكعبات، وملاحظات الموقع.
+### 1. 🧪 Pour date and test dates
+* **Automatic, exact dates:** the app works out every future cube test date as soon as the pour date is set.
+* **Standard and custom test ages:**
+  * **7 days:** early strength check (~65% - 70% of the design strength).
+  * **28 days:** the standard design check (100%).
+  * **56 days:** for mass concrete and slow-hardening cement (~110% - 115%).
+  * **Custom date:** any number of days (3, 14 or 90, for example).
+* **Countdown and status:** the days left or past for each test date, with a clear colour for each state.
+* **Pour record:** project name, structural element (slab, columns, footings), concrete grade (C30/C35 and so on), number of cubes and site notes.
 
-### 2. 📅 حاسبة الفرق بين تاريخين
-* حساب الفرق الزمني الدقيق بالـ **الأيام، الأسابيع، الشهور، والسنوات**.
-* **أزرار إضافة سريعة (+7، +28، +56 يوماً)** لتسهيل الحسابات السريعة في الموقع.
-* إمكانية اختيار التاريخ الجاري بضغطة زر واحدة.
+### 2. 📅 Date difference
+* Exact difference in **days, weeks, months and years**.
+* **Quick-add buttons (+7, +28, +56 days)** for the calculations done on site.
+* Today's date in one tap.
 
-### 3. 🗄️ سجل العينات المحفوظة (Room Database)
-* قاعدة بيانات محلية آمنة لحفظ جميع العينات والمجموعات الخرسانية في الهاتف.
-* **البحث السريع والتصفية:**
-  * بحث باسم المشروع أو العنصر الإنشائي أو رتبة الخرسانة.
-  * فلترة العينات (الكل / اختبارات قادمة / مكتملة الكسر).
-* **مشاركة التقارير:** مشاركة نص منسق واحترافي لتقرير العينات الخرسانية عبر واتساب أو البريد الإلكتروني.
-* **إدارة وتعديل السجل:** إمكانية حذف وتحديث العينات المحفوظة بمرونة.
+### 3. 🗄️ Saved samples (Room database)
+* A local database that keeps every sample and concrete batch on the phone.
+* **Search and filter:** by project, structural element or concrete grade, and by state (all / upcoming / tested).
+* **Report sharing:** a formatted report of the samples, ready to send over WhatsApp or email.
+* **Edit and delete:** update or remove a saved sample at any time.
 
-### 4. 🎨 واجهة مستخدم Samsung One UI
-* تصميم حديث وأنيق مستوحى من لغة تصميم **Samsung One UI**.
-* دعم كامل للغة العربية واتجاه النص **من اليمين إلى اليسار (RTL)**.
-* دعم الوضع النهاري والوضع الليلي (Light & Dark Theme).
+### 4. 🎨 Samsung One UI interface
+* A modern interface built on Samsung's **One UI** design language.
+* Full Arabic support with a **right-to-left** layout.
+* Light and dark themes.
 
 ---
 
-## 📥 التحميل والتثبيت (Installation)
+## 📥 Download and install
 
-نزّل أحدث إصدار من صفحة [الإصدارات](https://github.com/Star-Dust-0/Concrete-Tracker/releases/latest): افتح ملف `Concrete-Tracker-v1.1.0-signed.apk` على هاتفك، واسمح بالتثبيت من هذا المصدر عندما يطلب أندرويد ذلك. التطبيق يحتاج أندرويد 7.0 (API 24) أو أحدث.
+Download the latest release from the [releases page](https://github.com/Star-Dust-0/Concrete-Tracker/releases/latest): open `Concrete-Tracker-v1.1.0-signed.apk` on your phone and allow installing from this source when Android asks. The app needs Android 7.0 (API 24) or newer.
 
 ---
 
-## 📜 الترخيص (License)
-هذا المشروع مرخص تحت رخصة **MIT License**.
+## 📜 License
+
+This project is licensed under the **MIT License**.
 
 ---
 
