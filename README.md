@@ -44,40 +44,9 @@
 
 ---
 
-## 🛠️ التقنيات المستخدمة (Tech Stack)
-
-* **اللغة:** Kotlin
-* **واجهة المستخدم:** Jetpack Compose + Material Design 3 (One UI Theme)
-* **البنية البرمجية:** MVVM (Model-View-ViewModel) + Clean Architecture
-* **قاعدة البيانات المحلية:** Room Database + KSP
-* **معالجة التزامن والأحداث:** Kotlin Coroutines & StateFlow
-* **التاريخ والوقت:** Java Time API (`java.time.LocalDate`)
-
----
-
 ## 📥 التحميل والتثبيت (Installation)
 
-لا يوجد إصدار منشور حالياً. يمكنك بناء ملف APK من الكود (الخطوات بالأسفل) أو تنزيله من نتيجة تشغيل **GitHub Actions** (Artifacts) ثم تثبيته على هاتفك (اسمح بالتثبيت من مصادر خارجية إذا طُلب منك).
-
----
-
-## ⚙️ بناء المشروع برمجياً (Building Source Code)
-
-```bash
-git clone https://github.com/Star-Dust-0/Concrete-Tracker.git
-cd Concrete-Tracker
-gradle assembleDebug
-```
-
-سيتم إنشاء ملف APK في: `app/build/outputs/apk/debug/app-debug.apk`
-
-يحتاج البناء إلى مفتاح debug باسم `debug.keystore` في جذر المشروع (يُنشأ تلقائياً في GitHub Actions).
-
----
-
-## 🤖 البناء التلقائي (GitHub Actions)
-
-يبني ملف `.github/workflows/build-apk.yml` ملف الـ APK عند كل `push` على `main` أو يدوياً، ويرفعه كـ Artifact دون نشر إصدار.
+نزّل أحدث إصدار من صفحة [الإصدارات](https://github.com/Star-Dust-0/Concrete-Tracker/releases/latest): افتح ملف `Concrete-Tracker-v1.1.0-signed.apk` على هاتفك، واسمح بالتثبيت من هذا المصدر عندما يطلب أندرويد ذلك. التطبيق يحتاج أندرويد 7.0 (API 24) أو أحدث.
 
 ---
 
