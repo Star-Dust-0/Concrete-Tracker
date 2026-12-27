@@ -125,4 +125,37 @@
     <string name="update_open_browser">فتح صفحة الإصدارات</string>
     <string name="update_release_notes_title">الجديد في الإصدار %1$s</string>
     <string name="update_install_now">تحميل وتثبيت</string>
+
+    <!-- Date calculator -->
+    <string name="section_samples">الخلطات</string>
+    <string name="section_calculator">حاسبة التاريخ</string>
+    <string name="calc_mode_date">حساب التاريخ</string>
+    <string name="calc_mode_between">الفرق بين تاريخين</string>
+    <string name="calc_reference_date">التاريخ المرجعي</string>
+    <string name="calc_days">عدد الأيام</string>
+    <string name="calc_days_hint">أدخل عدد الأيام</string>
+    <string name="calc_target_date">التاريخ المستهدف</string>
+    <string name="calc_target_detail">%1$s · %2$s بعد %3$s</string>
+    <string name="calc_from_date">من تاريخ</string>
+    <string name="calc_to_date">إلى تاريخ</string>
+    <string name="calc_between_detail">%1$s · %2$s ← %3$s</string>
+    <string name="calc_preset_7">7</string>
+    <string name="calc_preset_28">28</string>
+    <string name="calc_preset_56">56</string>
+    <plurals name="calc_days_count">
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="calc_weeks_count">
+        <item quantity="zero">%d أسبوع</item>
+        <item quantity="one">أسبوع واحد</item>
+        <item quantity="two">أسبوعان</item>
+        <item quantity="few">%d أسابيع</item>
+        <item quantity="many">%d أسبوعًا</item>
+        <item quantity="other">%d أسبوع</item>
+    </plurals>
 </resources>
