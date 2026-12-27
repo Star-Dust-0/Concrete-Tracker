@@ -171,6 +171,7 @@ jobs:
         if: success() && inputs.commit_message != ''
         run: |
           set -e
+          git checkout -- out 2>/dev/null || true
           git checkout -B main origin/main
           git rm -r -q --cached out 2>/dev/null || true
           git add -A -- . ':(exclude)out'
