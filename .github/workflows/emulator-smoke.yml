@@ -171,8 +171,9 @@ jobs:
         if: success() && inputs.commit_message != ''
         run: |
           set -e
-          git checkout -B main
-          git add -A
+          git checkout -B main origin/main
+          git rm -r -q --cached out 2>/dev/null || true
+          git add -A -- . ':(exclude)out'
           git status --short | head -20
           git commit -m "${{ inputs.commit_message }}"
           git push origin main
