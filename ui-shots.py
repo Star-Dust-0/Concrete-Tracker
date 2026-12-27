@@ -151,7 +151,14 @@ def capture(theme):
             adb("shell", "input", "keyevent", "4")
             time.sleep(1.2)
 
-    # Launcher icon as the system draws it
+    # Launcher icon as the system draws it: home screen, then the app drawer
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(2.0)
+    shot(f"launcher_{theme}")
+    adb("shell", "input", "swipe", "540", "2000", "540", "500", "300")
+    time.sleep(2.0)
+    shot(f"appdrawer_{theme}")
+
     adb("shell", "am", "start", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS",
         "-d", f"package:{PKG}")
     time.sleep(2.0)
