@@ -79,8 +79,8 @@ jobs:
           echo "$badging"
           echo "$badging" | grep -F "versionName='${V}'" || { echo "::error::APK versionName does not match the requested version ${V}"; exit 1; }
           mkdir -p dist
-          cp "$APK" "dist/Concrete-Tracker-v${V}.apk"
-          ( cd dist && sha256sum "Concrete-Tracker-v${V}.apk" > "Concrete-Tracker-v${V}.apk.sha256" && cat "Concrete-Tracker-v${V}.apk.sha256" )
+          cp "$APK" "dist/MixTracker-v${V}.apk"
+          ( cd dist && sha256sum "MixTracker-v${V}.apk" > "MixTracker-v${V}.apk.sha256" && cat "MixTracker-v${V}.apk.sha256" )
           ls -l dist
       - name: Publish the release
         env:
@@ -95,14 +95,14 @@ jobs:
           text = open('RELEASE_NOTES.md', encoding='utf-8').read()
           found = re.search(rf'^##[^\n]*v{re.escape(version)}\b[^\n]*\n(.*?)(?=^##(?!#)|\Z)', text, re.S | re.M)
           body = (found.group(1) if found else '').strip()
-          print(body if body else f'Concrete Tracker {version}')
+          print(body if body else f'MixTracker {version}')
           PY
           cat release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/Concrete-Tracker-v"${V}".apk dist/Concrete-Tracker-v"${V}".apk.sha256 --clobber
-            gh release edit "$TAG" --title "Concrete Tracker ${TAG}" --notes-file release-notes.md
+            gh release upload "$TAG" dist/MixTracker-v"${V}".apk dist/MixTracker-v"${V}".apk.sha256 --clobber
+            gh release edit "$TAG" --title "MixTracker ${TAG}" --notes-file release-notes.md
           else
-            gh release create "$TAG" dist/Concrete-Tracker-v"${V}".apk dist/Concrete-Tracker-v"${V}".apk.sha256 \
-              --title "Concrete Tracker ${TAG}" --notes-file release-notes.md --target "$GITHUB_SHA"
+            gh release create "$TAG" dist/MixTracker-v"${V}".apk dist/MixTracker-v"${V}".apk.sha256 \
+              --title "MixTracker ${TAG}" --notes-file release-notes.md --target "$GITHUB_SHA"
           fi
           gh release view "$TAG" --json tagName,name,assets --jq '.tagName + " | " + .name + " | " + ([.assets[].name] | join(", "))'
