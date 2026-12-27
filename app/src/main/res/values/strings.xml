@@ -125,4 +125,29 @@
     <string name="update_open_browser">Open releases page</string>
     <string name="update_release_notes_title">What\'s new in %1$s</string>
     <string name="update_install_now">Download &amp; Install</string>
+
+    <!-- Date calculator -->
+    <string name="section_samples">Samples</string>
+    <string name="section_calculator">Date calculator</string>
+    <string name="calc_mode_date">Date Calculation</string>
+    <string name="calc_mode_between">Days In Between</string>
+    <string name="calc_reference_date">Reference date</string>
+    <string name="calc_days">Days</string>
+    <string name="calc_days_hint">Enter number of days</string>
+    <string name="calc_target_date">Target date</string>
+    <string name="calc_target_detail">%1$s · %2$s after %3$s</string>
+    <string name="calc_from_date">From date</string>
+    <string name="calc_to_date">To date</string>
+    <string name="calc_between_detail">%1$s · %2$s → %3$s</string>
+    <string name="calc_preset_7">7</string>
+    <string name="calc_preset_28">28</string>
+    <string name="calc_preset_56">56</string>
+    <plurals name="calc_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="calc_weeks_count">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
 </resources>
