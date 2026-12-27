@@ -1,8 +1,8 @@
 name: Emulator smoke (release APK)
 
-# Builds the R8-minified release APK and launches it on a real Android emulator,
-# so a crash that only appears in release builds is caught before publishing.
-# Results (logcat, screenshot, summary) are pushed to the ci/diagnostics branch.
+# Builds the R8-minified release APK and launches it on a real Android emulator, so a crash
+# that only shows up in a release build is caught before publishing.
+# Results (summary, crash trace, full logcat, screenshot) go to the ci/diagnostics branch.
 
 on:
   workflow_dispatch:
@@ -24,10 +24,12 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       APP_ID: com.aistudio.concretecalc.vwxyz
+      AVD_NAME: smoke-api35
+      SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,60 +65,88 @@ jobs:
           KEY_PASSWORD: android
         run: |
           set -o pipefail
-          gradle --no-daemon assembleRelease 2>&1 | tee build.log | tail -n 60
+          gradle --no-daemon assembleRelease 2>&1 | tee build.log | tail -n 40
           ls -lh app/build/outputs/apk/release/app-release.apk
 
-      - name: Install and launch on the emulator, capture logcat
-        id: smoke
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            set +e
-            mkdir -p out
-            adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1
-            cat out/install.txt
-            adb logcat -c
-            adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1
-            cat out/start.txt
-            sleep 20
-            adb shell pidof "$APP_ID" > out/pid.txt 2>&1
-            adb shell dumpsys activity activities > out/activities.txt 2>&1
-            adb logcat -d -v threadtime > out/logcat.txt 2>&1
-            adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1
-            adb exec-out screencap -p > out/screen.png 2>&1
-            grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' out/activities.txt | head -5
-            echo "pid: $(cat out/pid.txt)"
-            grep -A 60 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
-            if [ -s out/crash.txt ]; then
-              echo "SMOKE_RESULT=CRASH" > out/summary.txt
-            elif [ -z "$(cat out/pid.txt)" ]; then
-              echo "SMOKE_RESULT=NOT_RUNNING" > out/summary.txt
-            else
-              echo "SMOKE_RESULT=OK" > out/summary.txt
-            fi
-            echo "install: $(head -2 out/install.txt | tr '\n' ' ')" >> out/summary.txt
-            echo "start: $(grep -E 'Status|Error|Activity' out/start.txt | tr '\n' ' ')" >> out/summary.txt
-            echo "resumed: $(grep -E 'topResumedActivity|mResumedActivity' out/activities.txt | head -2 | tr '\n' ' ')" >> out/summary.txt
-            cat out/summary.txt
-            cat out/crash.txt
-            true
+      - name: Enable hardware acceleration
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: Install and launch the release APK on the emulator
+        run: |
+          set -uo pipefail
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/android-avd"
+          mkdir -p "$ANDROID_AVD_HOME" out
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager --install "emulator" "$SYSTEM_IMAGE" > out/sdkmanager.txt 2>&1 || tail -20 out/sdkmanager.txt
+          echo no | avdmanager create avd -n "$AVD_NAME" -k "$SYSTEM_IMAGE" -d pixel_6 --force > out/avd.txt 2>&1
+          cat out/avd.txt
+          nohup emulator -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -accel on > out/emulator.log 2>&1 &
+          adb wait-for-device
+          booted=""
+          for _ in $(seq 1 120); do
+            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$booted" = "1" ] && break
+            sleep 2
+          done
+          echo "boot_completed=$booted"
+          if [ "$booted" != "1" ]; then
+            tail -40 out/emulator.log
+            echo "SMOKE_RESULT=NO_BOOT" > out/summary.txt
+            exit 0
+          fi
+          adb shell input keyevent 82 || true
+          adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1
+          cat out/install.txt
+          adb logcat -c
+          adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1
+          cat out/start.txt
+          sleep 20
+          adb shell pidof "$APP_ID" > out/pid.txt 2>&1
+          adb shell dumpsys activity activities > out/activities.txt 2>&1
+          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+          adb shell cat /sdcard/ui.xml > out/ui.xml 2>&1
+          adb logcat -d -v threadtime > out/logcat.txt 2>&1
+          adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1
+          adb exec-out screencap -p > out/screen.png 2>&1
+          adb emu kill > /dev/null 2>&1 || true
+          grep -A 80 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
+          resumed=$(grep -oE 'ResumedActivity: [^}]*' out/activities.txt | head -1)
+          pid=$(cat out/pid.txt)
+          if [ -s out/crash.txt ]; then result=CRASH
+          elif [ -z "$pid" ]; then result=NOT_RUNNING
+          elif ! echo "$resumed" | grep -q 'com.example'; then result=WRONG_SCREEN
+          elif ! grep -q 'app_name\|Concrete' out/ui.xml; then result=EMPTY_SCREEN
+          else result=OK
+          fi
+          {
+            echo "SMOKE_RESULT=$result"
+            echo "install: $(head -2 out/install.txt | tr '\n' ' ')"
+            echo "start: $(grep -E 'Status|Error|LaunchState|Activity' out/start.txt | tr '\n' ' ')"
+            echo "pid: $pid"
+            echo "resumed: $resumed"
+            echo "ui_has_app_name: $(grep -c 'Concrete\|حاسبة\|العينات' out/ui.xml)"
+          } > out/summary.txt
+          cat out/summary.txt
+          cat out/crash.txt
+          exit 0
 
       - name: Publish diagnostics to the ci/diagnostics branch
         if: always()
         run: |
           set +e
+          mkdir -p out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B ci/diagnostics
-          git add -f out build.log
+          git add -f out
+          [ -f build.log ] && git add -f build.log
           git commit -m "ci diagnostics: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git status --short | head -20
           git push -f origin ci/diagnostics
+          echo "pushed: $?"
 
       - name: Commit the tested tree to main
         if: success() && inputs.commit_message != ''
