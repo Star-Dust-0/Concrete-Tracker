@@ -37,6 +37,13 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
         return binding.root
     }
 
+    /**
+     * Material's BottomSheetDialogFragment always hands its dialog the Material sheet theme,
+     * which ignores the One UI sheet theme set on the app theme. Returning the One UI sheet theme
+     * here gives the sheet the library's surface, corner radius and enter / exit animation.
+     */
+    override fun getTheme(): Int = R.style.AppBottomSheetTheme
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -149,6 +156,9 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
         if (enable56Day) {
             binding.tvPreview56.text = DateUtils.formatShortDate(selectedDate.plusDays(56))
         }
+        val today = LocalDate.now()
+        binding.btnQuickToday.isSelected = selectedDate == today
+        binding.btnQuickYesterday.isSelected = selectedDate == today.minusDays(1)
     }
 
     override fun onDestroyView() {

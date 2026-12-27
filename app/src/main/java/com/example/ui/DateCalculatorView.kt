@@ -1,0 +1,155 @@
+package com.example.ui
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.widget.FrameLayout
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.picker.app.SeslDatePickerDialog
+import com.example.R
+import com.example.databinding.ViewDateCalculatorBinding
+import com.example.util.DateUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.abs
+
+/**
+ * Date calculator tab.
+ *
+ * Two modes, switched by the One UI segmented pill ([dev.oneuiproject.oneui.widget.FloatingActionBar]):
+ * - Date calculation: a reference date plus a number of days gives the target date.
+ * - Days in between: the difference between two dates.
+ *
+ * Everything updates as soon as a value changes.
+ */
+class DateCalculatorView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
+
+    private val binding = ViewDateCalculatorBinding.inflate(LayoutInflater.from(context), this)
+
+    private var referenceDate: LocalDate = LocalDate.now()
+    private var fromDate: LocalDate = LocalDate.now().minusDays(28)
+    private var toDate: LocalDate = LocalDate.now()
+
+    private val mediumDate: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault())
+    private val weekdayFormat: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())
+
+    init {
+        binding.modeSelector.setButtonLabels(
+            context.getString(R.string.calc_mode_date),
+            context.getString(R.string.calc_mode_between)
+        )
+        binding.modeSelector.setOnButtonSelectedListener { index -> applyMode(index) }
+
+        binding.btnReferenceDate.setOnClickListener {
+            pickDate(referenceDate) { picked ->
+                referenceDate = picked
+                render()
+            }
+        }
+        binding.btnFromDate.setOnClickListener {
+            pickDate(fromDate) { picked ->
+                fromDate = picked
+                render()
+            }
+        }
+        binding.btnToDate.setOnClickListener {
+            pickDate(toDate) { picked ->
+                toDate = picked
+                render()
+            }
+        }
+
+        binding.chip7.setOnClickListener { setDays(7) }
+        binding.chip28.setOnClickListener { setDays(28) }
+        binding.chip56.setOnClickListener { setDays(56) }
+
+        binding.etDays.doAfterTextChanged { render() }
+
+        binding.etDays.setText(DEFAULT_DAYS.toString())
+        applyMode(0)
+        render()
+    }
+
+    /** Fills in a day count, as if it had been typed. */
+    private fun setDays(days: Int) {
+        binding.etDays.setText(days.toString())
+        binding.etDays.setSelection(binding.etDays.text?.length ?: 0)
+    }
+
+    private fun applyMode(index: Int) {
+        val dateMode = index == 0
+        binding.cardDateCalc.isVisible = dateMode
+        binding.cardTarget.isVisible = dateMode
+        binding.cardBetween.isVisible = !dateMode
+    }
+
+    private fun pickDate(initial: LocalDate, onPicked: (LocalDate) -> Unit) {
+        SeslDatePickerDialog(
+            context,
+            { _, year, monthOfYear, dayOfMonth ->
+                onPicked(LocalDate.of(year, monthOfYear + 1, dayOfMonth))
+            },
+            initial.year,
+            initial.monthValue - 1,
+            initial.dayOfMonth
+        ).show()
+    }
+
+    private fun render() {
+        renderCalculation()
+        renderBetween()
+    }
+
+    private fun renderCalculation() {
+        binding.tvReferenceDate.text = DateUtils.formatArabicDate(referenceDate)
+
+        val days = dayCount()
+        val target = referenceDate.plusDays(days.toLong())
+
+        binding.tvTargetDate.text = target.format(mediumDate)
+        val dayLabel = resources.getQuantityString(R.plurals.calc_days_count, days, days)
+        binding.tvTargetDetail.text = resources.getString(
+            R.string.calc_target_detail,
+            target.format(weekdayFormat),
+            dayLabel,
+            referenceDate.format(mediumDate)
+        )
+
+        binding.chip7.isSelected = days == 7
+        binding.chip28.isSelected = days == 28
+        binding.chip56.isSelected = days == 56
+    }
+
+    private fun renderBetween() {
+        binding.tvFromDate.text = DateUtils.formatArabicDate(fromDate)
+        binding.tvToDate.text = DateUtils.formatArabicDate(toDate)
+
+        val totalDays = abs(DateUtils.calculateDifference(fromDate, toDate).totalDays).toInt()
+        binding.tvBetweenDays.text =
+            resources.getQuantityString(R.plurals.calc_days_count, totalDays, totalDays)
+
+        val weeks = totalDays / 7
+        binding.tvBetweenDetail.text = resources.getString(
+            R.string.calc_between_detail,
+            resources.getQuantityString(R.plurals.calc_weeks_count, weeks, weeks),
+            fromDate.format(mediumDate),
+            toDate.format(mediumDate)
+        )
+    }
+
+    private fun dayCount(): Int =
+        binding.etDays.text?.toString()?.toIntOrNull()?.coerceIn(0, MAX_DAYS) ?: 0
+
+    private companion object {
+        const val DEFAULT_DAYS = 28
+        const val MAX_DAYS = 36_500
+    }
+}
