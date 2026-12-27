@@ -10,6 +10,7 @@ import androidx.picker.app.SeslDatePickerDialog
 import com.example.R
 import com.example.databinding.ViewDateCalculatorBinding
 import com.example.util.DateUtils
+import com.google.android.material.tabs.TabLayout
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -42,11 +43,17 @@ class DateCalculatorView @JvmOverloads constructor(
         DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())
 
     init {
-        binding.modeSelector.setButtonLabels(
-            context.getString(R.string.calc_mode_date),
-            context.getString(R.string.calc_mode_between)
-        )
-        binding.modeSelector.setOnButtonSelectedListener { index -> applyMode(index) }
+        binding.modeTabs.seslSetSubTabStyle()
+        binding.modeTabs.addTab(binding.modeTabs.newTab().setText(R.string.calc_mode_date))
+        binding.modeTabs.addTab(binding.modeTabs.newTab().setText(R.string.calc_mode_between))
+        binding.modeTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                applyMode(tab.position)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
 
         binding.btnReferenceDate.setOnClickListener {
             pickDate(referenceDate) { picked ->
@@ -90,7 +97,6 @@ class DateCalculatorView @JvmOverloads constructor(
         binding.cardTarget.isVisible = dateMode
         binding.cardBetween.isVisible = !dateMode
     }
-
     private fun pickDate(initial: LocalDate, onPicked: (LocalDate) -> Unit) {
         SeslDatePickerDialog(
             context,
