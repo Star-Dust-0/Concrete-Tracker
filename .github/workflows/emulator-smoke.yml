@@ -116,7 +116,9 @@ jobs:
           # Grant the notification permission first so its runtime prompt does not take the focus.
           adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS > out/grant.txt 2>&1 || true
           adb logcat -c
-          adb shell am start -W -n "$APP_ID/com.stardust.mixtracker.MainActivity" > out/start.txt 2>&1 || true
+          # The activity class lives in the app's own package now; use the short form so the
+          # command works whichever package the namespace generates.
+          adb shell am start -W -n "$APP_ID/.MainActivity" > out/start.txt 2>&1 || true
           cat out/start.txt
           sleep 20
           adb shell pidof "$APP_ID" > out/pid.txt 2>&1 || true
@@ -137,7 +139,7 @@ jobs:
           screen_ids=$(grep -o "resource-id=\"$APP_ID:id/[a-z_]*\"" out/ui.xml | sort -u | wc -l)
           if [ -s out/crash.txt ]; then result=CRASH
           elif [ -z "$pid" ]; then result=NOT_RUNNING
-          elif ! echo "$resumed" | grep -q "$APP_ID/com.stardust.mixtracker.MainActivity"; then result=WRONG_SCREEN
+          elif ! echo "$resumed" | grep -q "$APP_ID/\(\.\|\)[A-Za-z0-9_.]*MainActivity"; then result=WRONG_SCREEN
           elif ! grep -q "id/empty_title" out/ui.xml; then result=EMPTY_SCREEN
           elif [ "$screen_ids" -lt 3 ]; then result=SPARSE_SCREEN
           else result=OK
