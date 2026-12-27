@@ -30,7 +30,13 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: gradle testDebugUnitTest assembleDebug
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest assembleDebug 2>&1 | tee gradle.log || {
+            ERR=$(grep -E "(^e:|FAILURE:|Execution failed|Could not|Unresolved|error:|What went wrong)" gradle.log -A 3 | tail -n 50 | tr '\n' ' | ' | cut -c1-3500)
+            echo "::error::Gradle failed: $ERR"
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: concrete-tracker-debug-apk
