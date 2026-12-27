@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_oneui_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="16dp">
+
+    <!-- Header Row: Mix Name + Grade & Cube Badges -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_mix_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/oneui_text_primary"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:text="سقف الدور الأول" />
+
+            <TextView
+                android:id="@+id/tv_project_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/oneui_text_secondary"
+                android:textSize="13sp"
+                tools:text="برج النيل • تاريخ الصب: 2026/12/20" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_grade_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_pill"
+            android:backgroundTint="@color/grade_badge_bg"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/grade_badge_fg"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="C30" />
+
+        <TextView
+            android:id="@+id/tv_cubes_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_pill"
+            android:backgroundTint="@color/oneui_surface_subtle"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/oneui_text_secondary"
+            android:textSize="12sp"
+            tools:text="6 مكعبات" />
+
+    </LinearLayout>
+
+    <!-- Subtle Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/oneui_divider" />
+
+    <!-- Crushing Schedule Strip: 7d, 28d, and optional 56d -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- 7-Day Tile -->
+        <LinearLayout
+            android:id="@+id/tile_7_day"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_stage_tile"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stage_7_days"
+                android:textColor="@color/oneui_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_date_7"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/oneui_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="2026/12/27" />
+
+            <TextView
+                android:id="@+id/tv_status_7"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="2dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="غداً" />
+
+        </LinearLayout>
+
+        <!-- 28-Day Tile -->
+        <LinearLayout
+            android:id="@+id/tile_28_day"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_stage_tile"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stage_28_days"
+                android:textColor="@color/oneui_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_date_28"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/oneui_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="2027/01/17" />
+
+            <TextView
+                android:id="@+id/tv_status_28"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="2dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="بعد 22 يوم" />
+
+        </LinearLayout>
+
+        <!-- 56-Day Tile (Toggleable from Settings) -->
+        <LinearLayout
+            android:id="@+id/tile_56_day"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_stage_tile"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stage_56_days"
+                android:textColor="@color/oneui_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_date_56"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/oneui_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="2027/02/14" />
+
+            <TextView
+                android:id="@+id/tv_status_56"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="2dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="بعد 50 يوم" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Optional Notes -->
+    <TextView
+        android:id="@+id/tv_notes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/oneui_text_secondary"
+        android:textSize="12.5sp"
+        android:visibility="gone"
+        tools:text="محطة خلط السويس - هبوط 12 سم"
+        tools:visibility="visible" />
+
+    <!-- Action Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btn_share"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_share"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_oneui_share"
+            app:tint="@color/oneui_text_secondary" />
+
+        <ImageButton
+            android:id="@+id/btn_edit"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_edit"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_oneui_edit"
+            app:tint="@color/oneui_text_secondary" />
+
+        <ImageButton
+            android:id="@+id/btn_delete"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_delete"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_oneui_delete"
+            app:tint="@color/danger_fg" />
+
+    </LinearLayout>
+
+</LinearLayout>

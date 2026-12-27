@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/pref_cat_schedule">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_enable_56_day"
+            android:summary="@string/pref_enable_56_summary"
+            android:title="@string/pref_enable_56_title" />
+
+        <ListPreference
+            android:defaultValue="C30"
+            android:entries="@array/concrete_grades"
+            android:entryValues="@array/concrete_grades"
+            android:key="pref_default_grade"
+            android:title="@string/pref_default_grade_title"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_notifications">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_notifications_enabled"
+            android:summary="@string/pref_notif_enabled_summary"
+            android:title="@string/pref_notif_enabled_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="pref_notifications_enabled"
+            android:key="pref_notify_day_before"
+            android:summary="@string/pref_notif_day_before_summary"
+            android:title="@string/pref_notif_day_before_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="pref_notifications_enabled"
+            android:key="pref_notify_same_day"
+            android:summary="@string/pref_notif_same_day_summary"
+            android:title="@string/pref_notif_same_day_title" />
+
+        <Preference
+            android:dependency="pref_notifications_enabled"
+            android:key="pref_notification_time"
+            android:title="@string/pref_notif_time_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_appearance">
+
+        <ListPreference
+            android:defaultValue="system"
+            android:entries="@array/theme_mode_entries"
+            android:entryValues="@array/theme_mode_values"
+            android:key="pref_theme_mode"
+            android:title="@string/pref_theme_title"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_updates">
+
+        <Preference
+            android:key="pref_check_update"
+            android:title="@string/pref_check_update_title" />
+
+        <Preference
+            android:key="pref_about_app"
+            android:summary="@string/pref_about_summary"
+            android:title="@string/pref_about_title" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

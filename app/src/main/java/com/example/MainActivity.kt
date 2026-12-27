@@ -1,155 +1,270 @@
 package com.example
 
-import com.example.R
-import androidx.compose.ui.res.stringResource
-
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import android.view.Menu
+import android.view.MenuItem
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-
-
-import androidx.compose.runtime.Composable
-
-
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.data.ConcreteBatch
+import com.example.databinding.ActivityMainBinding
+import com.example.notification.NotificationHelper
+import com.example.ui.AddEditBatchBottomSheet
+import com.example.ui.BatchFilter
+import com.example.ui.ConcreteBatchAdapter
+import com.example.ui.MainUiState
 import com.example.ui.MainViewModel
-import com.example.ui.screens.ConcreteCalcScreen
-import com.example.ui.screens.DateDiffScreen
-import com.example.ui.screens.SavedBatchesScreen
-import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.about.AboutActivity
+import com.example.ui.settings.SettingsActivity
+import com.example.util.DateUtils
+import com.google.android.material.tabs.TabLayout
+import dev.oneuiproject.oneui.layout.ToolbarLayout
+import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
+import dev.oneuiproject.oneui.widget.SemToast
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
+    private lateinit var adapter: ConcreteBatchAdapter
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            SemToast.makeText(
+                this,
+                R.string.notif_permission_denied,
+                SemToast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        setContent {
-            MyApplicationTheme {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    val selectedTab by viewModel.selectedTab.collectAsState()
-                    val snackbarMessage by viewModel.snackbarMessage.collectAsState()
-                    val snackbarHostState = remember { SnackbarHostState() }
+        setupToolbar()
+        setupFilterTabs()
+        setupRecyclerView()
+        setupFab()
+        observeUiState()
+        requestNotificationPermissionIfNeeded()
+    }
 
-                    LaunchedEffect(snackbarMessage) {
-                        snackbarMessage?.let { msg ->
-                            snackbarHostState.showSnackbar(msg)
-                            viewModel.clearSnackbarMessage()
-                        }
-                    }
+    private fun setupToolbar() {
+        binding.toolbarLayout.setTitle(getString(R.string.app_name))
+        binding.toolbarLayout.setSubtitle(getString(R.string.app_subtitle_empty))
+    }
 
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize().background(Color.Black),
-                        containerColor = Color.Black,
-                        snackbarHost = { SnackbarHost(snackbarHostState) }
-                    ) { innerPadding ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                        ) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            
-                            // Top Segmented Control (One UI style)
-                            TopSegmentedBar(
-                                selectedTab = selectedTab,
-                                onTabSelected = { viewModel.setSelectedTab(it) }
-                            )
+    private fun setupFilterTabs() {
+        val tabLayout = binding.filterTabs
+        tabLayout.seslSetSubTabStyle()
+        val tabs = listOf(
+            BatchFilter.ALL to R.string.filter_all,
+            BatchFilter.TODAY to R.string.filter_today,
+            BatchFilter.UPCOMING to R.string.filter_upcoming,
+            BatchFilter.COMPLETED to R.string.filter_completed
+        )
+        tabs.forEach { (filter, labelRes) ->
+            tabLayout.addTab(tabLayout.newTab().setText(labelRes).setTag(filter))
+        }
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                val filter = tab.tag as? BatchFilter ?: BatchFilter.ALL
+                viewModel.setFilter(filter)
+            }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+    }
 
-                            Box(modifier = Modifier.weight(1f)) {
-                                AnimatedContent(
-                                    targetState = selectedTab,
-                                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                                    label = "TabTransition"
-                                ) { tab ->
-                                    when (tab) {
-                                        0 -> ConcreteCalcScreen(viewModel = viewModel)
-                                        1 -> DateDiffScreen(viewModel = viewModel)
-                                        2 -> SavedBatchesScreen(viewModel = viewModel)
-                                    }
-                                }
-                            }
-                        }
-                    }
+    private fun setupRecyclerView() {
+        adapter = ConcreteBatchAdapter(
+            onEdit = { batch -> openAddEditSheet(batch) },
+            onShare = { batch -> shareBatch(batch) },
+            onDelete = { batch -> confirmDeleteBatch(batch) }
+        )
+        binding.batchesRecycler.apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = this@MainActivity.adapter
+            enableCoreSeslFeatures()
+        }
+    }
+
+    private fun setupFab() {
+        binding.fabAddBatch.setOnClickListener {
+            openAddEditSheet(null)
+        }
+    }
+
+    private fun observeUiState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    renderState(state)
                 }
             }
         }
     }
-}
 
-@Composable
-fun TopSegmentedBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF252525))
-    ) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            val tabs = listOf(stringResource(R.string.tab_casting), stringResource(R.string.tab_diff), stringResource(R.string.tab_history))
-            tabs.forEachIndexed { index, title ->
-                val isSelected = selectedTab == index
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                        .padding(4.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(if (isSelected) Color(0xFF3A3A3C) else Color.Transparent)
-                        .clickable { onTabSelected(index) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = title,
-                        color = if (isSelected) Color.White else Color(0xFF8E8E93),
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center
-                    )
+    private fun renderState(state: MainUiState) {
+        adapter.show56Day = state.enable56Day
+        adapter.submitList(state.batches)
+
+        val subtitle = when {
+            state.totalCount == 0 -> getString(R.string.app_subtitle_empty)
+            state.dueSoonCount > 0 -> getString(R.string.app_subtitle_count, state.totalCount, state.dueSoonCount)
+            else -> getString(R.string.app_subtitle_all_clear, state.totalCount)
+        }
+        binding.toolbarLayout.setSubtitle(subtitle)
+
+        val isEmpty = state.batches.isEmpty()
+        binding.emptyStateContainer.isVisible = isEmpty
+        binding.batchesRecycler.isVisible = !isEmpty
+        if (isEmpty) {
+            if (state.totalCount == 0) {
+                binding.emptyTitle.setText(R.string.empty_title)
+                binding.emptySubtitle.setText(R.string.empty_subtitle)
+            } else {
+                binding.emptyTitle.setText(R.string.empty_filtered_title)
+                binding.emptySubtitle.setText(R.string.empty_filtered_subtitle)
+            }
+        }
+    }
+
+    private fun openAddEditSheet(batch: ConcreteBatch?) {
+        if (supportFragmentManager.findFragmentByTag(AddEditBatchBottomSheet.TAG) != null) return
+        val sheet = AddEditBatchBottomSheet.newInstance(batch)
+        sheet.onSaveListener = { saved ->
+            viewModel.saveBatch(saved) { isEdit ->
+                runOnUiThread {
+                    val msgRes = if (isEdit) R.string.batch_updated_success else R.string.batch_saved_success
+                    SemToast.makeText(this, msgRes, SemToast.LENGTH_SHORT).show()
                 }
             }
         }
+        sheet.show(supportFragmentManager, AddEditBatchBottomSheet.TAG)
+    }
+
+    private fun confirmDeleteBatch(batch: ConcreteBatch) {
+        val label = batch.elementName.ifBlank {
+            batch.projectName.ifBlank { getString(R.string.unnamed_batch) }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_batch_title)
+            .setMessage(getString(R.string.delete_batch_msg, label))
+            .setPositiveButton(R.string.action_delete) { _, _ ->
+                viewModel.deleteBatch(batch)
+                SemToast.makeText(this, R.string.batch_deleted, SemToast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun shareBatch(batch: ConcreteBatch) {
+        val pourDate = LocalDate.ofEpochDay(batch.castingDateEpochDay)
+        val enable56 = viewModel.preferences.is56DayEnabled
+        val mixLabel = batch.elementName.ifBlank { getString(R.string.unnamed_batch) }
+        val projectLabel = batch.projectName.ifBlank { getString(R.string.no_project_label) }
+
+        val shareText = buildString {
+            appendLine(getString(R.string.share_header))
+            appendLine("────────────────")
+            appendLine(getString(R.string.share_mix_line, mixLabel))
+            appendLine(getString(R.string.share_project_line, projectLabel))
+            appendLine(getString(R.string.share_grade_line, batch.concreteGrade, batch.cubeCount))
+            appendLine(getString(R.string.share_pour_line, DateUtils.formatArabicDate(pourDate)))
+            appendLine()
+            appendLine(getString(R.string.share_stage_line, 7, DateUtils.formatArabicDate(pourDate.plusDays(7))))
+            appendLine(getString(R.string.share_stage_line, 28, DateUtils.formatArabicDate(pourDate.plusDays(28))))
+            if (enable56) {
+                appendLine(getString(R.string.share_stage_line, 56, DateUtils.formatArabicDate(pourDate.plusDays(56))))
+            }
+            if (batch.notes.isNotBlank()) {
+                appendLine()
+                appendLine(getString(R.string.share_notes_line, batch.notes))
+            }
+        }
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_chooser)))
+    }
+
+    private fun startOneUiSearchMode() {
+        binding.toolbarLayout.startSearchMode(
+            object : ToolbarLayout.SearchModeListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    viewModel.setSearchQuery(query.orEmpty())
+                    return true
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    viewModel.setSearchQuery(newText.orEmpty())
+                    return true
+                }
+
+                override fun onSearchModeToggle(searchView: SearchView, isActive: Boolean) {
+                    if (isActive) {
+                        searchView.queryHint = getString(R.string.search_hint)
+                    } else {
+                        viewModel.setSearchQuery("")
+                    }
+                }
+            }
+        )
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            viewModel.preferences.areNotificationsEnabled &&
+            !NotificationHelper.hasNotificationPermission(this)
+        ) {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_search -> {
+                startOneUiSearchMode()
+                true
+            }
+            R.id.menu_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            }
+            R.id.menu_about -> {
+                startActivity(Intent(this, AboutActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    companion object {
+        const val EXTRA_HIGHLIGHT_BATCH_ID = "extra_highlight_batch_id"
     }
 }

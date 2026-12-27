@@ -1,49 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">حاسبة الخرسانة</string>
-    <string name="tab_casting">الصب</string>
-    <string name="tab_diff">الفروقات</string>
-    <string name="tab_history">السجل</string>
-    <string name="batch_saved_success">تم حفظ العينة بنجاح في السجل! 💾</string>
-    <string name="batch_deleted">تم حذف العينة من السجل</string>
-    <string name="today">اليوم</string>
-    <string name="yesterday">الأمس</string>
-    <string name="date_diff_title">الفرق بين التاريخين</string>
-    <string name="delete_batch_title">حذف العينة</string>
-    <string name="delete_batch_msg">هل أنت متأكد من حذف هذه العينة؟</string>
+    <string name="app_name">رصد الخرسانة</string>
+    <string name="app_subtitle_empty">رصد تواريخ الصب ومواعيد تكسير المكعبات</string>
+    <string name="app_subtitle_count">%1$d خلطات • %2$d كسر قريب</string>
+    <string name="app_subtitle_all_clear">%1$d خلطات مسجلة</string>
+
+    <!-- Actions & Menus -->
+    <string name="action_search">بحث</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_about">حول التطبيق</string>
+    <string name="action_add_mix">إضافة خلطة خرسانية</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_ok">موافق</string>
+
+    <!-- Filters -->
     <string name="filter_all">الكل</string>
-    <string name="filter_upcoming">قادمة</string>
+    <string name="filter_today">اليوم</string>
+    <string name="filter_upcoming">القادمة</string>
     <string name="filter_completed">مكتملة</string>
-    <string name="all_batches">كل العينات</string>
-    <string name="no_batches">لا يوجد عينات</string>
-    <string name="search_hint">بحث...</string>
-    <string name="casting_date_prefix">تاريخ الصب: %1$s</string>
-    <string name="testing_date_prefix">تاريخ الكسر: %1$s (%2$s)</string>
-    <string name="days">أيام</string>
-    <string name="day">يوم</string>
-    <string name="unnamed_batch">عينة غير مسماة</string>
-    <string name="share_title">بيانات عينة الصب الخرساني
------------------</string>
-    <string name="share_project">المشروع: %1$s</string>
-    <string name="share_casting">تاريخ الصب: %1$s</string>
-    <string name="share_breaking">تاريخ الكسر: %1$s</string>
-    <string name="share_chooser">مشاركة بيانات العينة</string>
-    <string name="project_title_hint">عنوان المشروع (اختياري)</string>
-    <string name="select_casting_date">اختر تاريخ الصب</string>
-    <string name="test_period">فترة الاختبار</string>
-    <string name="testing_date">تاريخ الكسر</string>
-    <string name="cancel">إلغاء</string>
-    <string name="save">حفظ</string>
-    <string name="ok">موافق</string>
-    <string name="delete">حذف</string>
-    <string name="start_date">تاريخ البداية</string>
-    <string name="end_date">تاريخ النهاية</string>
-    <string name="status_today">اليوم موعد الاختبار (الكسر)!</string>
-    <string name="status_upcoming">متبقي %1$d يوم علي الكسر</string>
-    <string name="status_overdue">تم الكسر منذ %1$d يوم</string>
-    <string name="days_7">7 أيام</string>
-    <string name="days_14">14 يوم</string>
-    <string name="days_28">28 يوم</string>
-    <string name="days_56">56 يوم</string>
-    <string name="diff_result">%1$d يوم</string>
+
+    <!-- Empty States -->
+    <string name="empty_title">لا توجد خلطات خرسانية بعد</string>
+    <string name="empty_subtitle">اضغط على + لتسجيل تاريخ صب جديد وحساب مواعيد تكسير 7 و 28 يوم تلقائياً</string>
+    <string name="empty_filtered_title">لا توجد نتائج مطابقة</string>
+    <string name="empty_filtered_subtitle">جرّب تغيير الفلتر أو عبارة البحث</string>
+
+    <!-- Batch Card & Form -->
+    <string name="unnamed_batch">خلطة خرسانية</string>
+    <string name="no_project_label">مشروع عام</string>
+    <string name="pour_date_label">تاريخ الصب: %1$s</string>
+    <string name="cubes_count_badge">%1$d مكعبات</string>
+    <string name="stage_7_days">7 أيام</string>
+    <string name="stage_28_days">28 يوم</string>
+    <string name="stage_56_days">56 يوم</string>
+
+    <!-- Stage Status -->
+    <string name="status_today_short">اليوم!</string>
+    <string name="status_tomorrow_short">غداً</string>
+    <string name="status_in_days">بعد %1$d يوم</string>
+    <string name="status_done">تم</string>
+
+    <!-- Add / Edit Sheet -->
+    <string name="sheet_add_title">إضافة خلطة خرسانية</string>
+    <string name="sheet_edit_title">تعديل بيانات الخلطة</string>
+    <string name="field_mix_name">اسم الخلطة / العنصر</string>
+    <string name="field_mix_name_hint">مثال: سقف الدور الأول، أعمدة محور أ</string>
+    <string name="field_project_name">اسم المشروع</string>
+    <string name="field_project_name_hint">مثال: برج النيل، فيلا 12</string>
+    <string name="field_pour_date">تاريخ الصب</string>
+    <string name="field_concrete_grade">رتبة الخرسانة</string>
+    <string name="field_cube_count">عدد المكعبات</string>
+    <string name="field_notes">ملاحظات (اختياري)</string>
+    <string name="field_notes_hint">محطة الخلط، الهبوط، الإضافات...</string>
+    <string name="quick_today">اليوم</string>
+    <string name="quick_yesterday">الأمس</string>
+    <string name="preview_schedule_title">معاينة مواعيد التكسير</string>
+    <string name="error_mix_name_required">يرجى إدخال اسم الخلطة أو العنصر</string>
+
+    <!-- Feedback & Dialogs -->
+    <string name="batch_saved_success">تم حفظ الخلطة وجدولة إشعارات التكسير</string>
+    <string name="batch_updated_success">تم تحديث بيانات الخلطة</string>
+    <string name="batch_deleted">تم حذف الخلطة</string>
+    <string name="delete_batch_title">حذف الخلطة؟</string>
+    <string name="delete_batch_msg">سيتم حذف \"%1$s\" وإلغاء جميع إشعارات التكسير الخاصة بها.</string>
+    <string name="search_hint">بحث باسم الخلطة أو المشروع أو الرتبة...</string>
+
+    <!-- Sharing -->
+    <string name="share_chooser">مشاركة جدول تكسير الخرسانة</string>
+    <string name="share_header">جدول مواعيد تكسير الخرسانة</string>
+    <string name="share_mix_line">الخلطة / العنصر: %1$s</string>
+    <string name="share_project_line">المشروع: %1$s</string>
+    <string name="share_grade_line">الرتبة: %1$s • %2$d مكعبات</string>
+    <string name="share_pour_line">تاريخ الصب: %1$s</string>
+    <string name="share_stage_line">تكسير %1$d يوم: %2$s</string>
+    <string name="share_notes_line">ملاحظات: %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">تنبيهات تكسير الخرسانة</string>
+    <string name="notification_channel_desc">إشعارات التذكير قبل موعد التكسير بيوم وفي يوم التكسير نفسه</string>
+    <string name="notif_title_day_before">تذكير: غداً موعد تكسير %1$d يوم</string>
+    <string name="notif_title_same_day">اليوم موعد تكسير %1$d يوم</string>
+    <string name="notif_body_day_before">خلطة %1$s موعد تكسير %2$d يوم لها غداً (%3$s).</string>
+    <string name="notif_body_same_day">اليوم هو موعد اختبار تكسير %2$d يوم لخلطة %1$s.</string>
+    <string name="notif_details_line">المشروع: %1$s • %2$s • %3$d مكعبات</string>
+    <string name="notif_permission_denied">تم رفض إذن الإشعارات. يمكنك تفعيله من إعدادات الهاتف لتلقي تنبيهات التكسير.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="pref_cat_schedule">جدول التكسير</string>
+    <string name="pref_enable_56_title">تفعيل اختبار 56 يوم</string>
+    <string name="pref_enable_56_summary">عرض تاريخ تكسير 56 يوم في البطاقات وتفعيل إشعاراته</string>
+    <string name="pref_default_grade_title">رتبة الخرسانة الافتراضية</string>
+
+    <string name="pref_cat_notifications">الإشعارات والتذكير</string>
+    <string name="pref_notif_enabled_title">تفعيل إشعارات التكسير</string>
+    <string name="pref_notif_enabled_summary">إرسال تنبيهات تلقائية بمواعيد تكسير المكعبات</string>
+    <string name="pref_notif_day_before_title">تذكير قبل التكسير بيوم</string>
+    <string name="pref_notif_day_before_summary">إرسال إشعار للتذكير والاستعداد قبل موعد التكسير بيوم</string>
+    <string name="pref_notif_same_day_title">إشعار في يوم التكسير</string>
+    <string name="pref_notif_same_day_summary">إرسال إشعار في نفس يوم اختبار التكسير</string>
+    <string name="pref_notif_time_title">وقت إرسال الإشعار</string>
+
+    <string name="pref_cat_appearance">المظهر</string>
+    <string name="pref_theme_title">وضع العرض</string>
+
+    <string name="pref_cat_updates">التحديثات وحول التطبيق</string>
+    <string name="pref_check_update_title">التحقق من التحديثات</string>
+    <string name="pref_check_update_summary">الإصدار الحالي %1$s</string>
+    <string name="pref_about_title">حول التطبيق</string>
+    <string name="pref_about_summary">معلومات الإصدار والتحديثات</string>
+
+    <!-- About & Updates -->
+    <string name="about_title">حول التطبيق</string>
+    <string name="about_github_btn">صفحة GitHub</string>
+    <string name="about_check_again_btn">التحقق من التحديثات</string>
+    <string name="update_downloading">جاري تحميل التحديث (%1$d%%)…</string>
+    <string name="update_starting_download">جاري بدء التحميل…</string>
+    <string name="update_available_note">يتوفر إصدار جديد %1$s</string>
+    <string name="update_download_failed">تعذّر التحميل المباشر، جاري فتح صفحة الإصدارات…</string>
+    <string name="update_open_browser">فتح صفحة الإصدارات</string>
+    <string name="update_release_notes_title">الجديد في الإصدار %1$s</string>
+    <string name="update_install_now">تحميل وتثبيت</string>
 </resources>
