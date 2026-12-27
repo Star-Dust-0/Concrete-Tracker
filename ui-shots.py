@@ -51,6 +51,32 @@ def tap(res_id, fx=0.5, fy=0.5, wait=1.0):
     return True
 
 
+def text_bounds(xml, label):
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    for node in root.iter("node"):
+        if (node.get("text") or "").strip() == label:
+            raw = node.get("bounds", "")
+            nums = [int(v) for v in raw.replace("[", ",").replace("]", ",").split(",") if v.strip()]
+            if len(nums) == 4:
+                return nums
+    return None
+
+
+def tap_text(label, wait=1.5):
+    bounds = text_bounds(dump(), label)
+    if not bounds:
+        print(f"!! text not found: {label}", flush=True)
+        return False
+    x = int((bounds[0] + bounds[2]) / 2)
+    y = int((bounds[1] + bounds[3]) / 2)
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(wait)
+    return True
+
+
 def shot(name):
     os.makedirs(OUT, exist_ok=True)
     path = f"{OUT}/{name}.png"
@@ -110,13 +136,13 @@ def capture(theme):
         close_sheet()
 
     # Date calculator tab
-    if tap("section_tabs", fx=0.78, wait=1.5):
+    if tap_text("Date calculator"):
         shot(f"calculator_{theme}")
         tap("chip_7", wait=0.8)
         shot(f"calculator_{theme}_preset7")
-        tap("mode_selector", fx=0.78, wait=1.2)
+        tap_text("Days In Between", wait=1.2)
         shot(f"calculator_{theme}_between")
-        tap("section_tabs", fx=0.2, wait=1.0)
+        tap_text("Samples", wait=1.0)
 
     # Launcher icon as the system draws it
     adb("shell", "am", "start", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS",
