@@ -1,0 +1,42 @@
+== shots: dark
+shot out/shots/main_dark.png 145634
+shot out/shots/sheet_dark.png 138802
+shot out/shots/sheet_dark_yesterday.png 138091
+shot out/shots/sheet_dark_today.png 138802
+[dark] fab=(948, 2200) cancel=(401, 2179)
+[dark] Cancel closes the sheet: True
+video out/shots/sheet_open_dark.mp4 234069
+[dark] sheet reopened for the close recording: True
+video out/shots/sheet_close_dark.mp4 150836
+[dark] sheet closed after the close recording: True
+shot out/shots/calculator_dark.png 121886
+shot out/shots/calculator_dark_preset7.png 120142
+shot out/shots/calculator_dark_between.png 119263
+shot out/shots/about_dark.png 56799
+shot out/shots/launcher_dark.png 1392831
+shot out/shots/appdrawer_dark.png 309500
+shot out/shots/appinfo_dark.png 20113
+== shots: light
+shot out/shots/main_light.png 146785
+shot out/shots/sheet_light.png 143716
+shot out/shots/sheet_light_yesterday.png 142939
+shot out/shots/sheet_light_today.png 143716
+[light] fab=(948, 2200) cancel=(401, 2179)
+[light] Cancel closes the sheet: True
+video out/shots/sheet_open_light.mp4 308922
+[light] sheet reopened for the close recording: True
+video out/shots/sheet_close_light.mp4 162518
+[light] sheet closed after the close recording: True
+shot out/shots/calculator_light.png 117337
+shot out/shots/calculator_light_preset7.png 117337
+shot out/shots/calculator_light_between.png 116223
+shot out/shots/about_light.png 55267
+shot out/shots/launcher_light.png 1394259
+shot out/shots/appdrawer_light.png 312950
+shot out/shots/appinfo_light.png 161095
+== shots done
+video out/shots/slow_open_dark.mp4 441019
+[slowmo] sheet open: True
+video out/shots/slow_close_dark.mp4 279868
+[slowmo] sheet closed: True
+== slow motion done
