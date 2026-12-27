@@ -125,15 +125,21 @@ def capture(theme):
     shot(f"main_{theme}")
 
     # Add / edit sheet
-    if tap("fab_add_batch", wait=1.5):
+    opened = tap("fab_add_batch", wait=3.0)
+    if opened and not node_bounds(dump(), "btn_save"):
+        print("sheet did not open, tapping again", flush=True)
+        opened = tap("fab_add_batch", wait=3.5)
+    if opened and node_bounds(dump(), "btn_save"):
         shot(f"sheet_{theme}")
-        tap("btn_quick_yesterday", wait=0.8)
+        tap("btn_quick_yesterday", wait=1.2)
         shot(f"sheet_{theme}_yesterday")
-        tap("btn_quick_today", wait=0.8)
+        tap("btn_quick_today", wait=1.2)
         shot(f"sheet_{theme}_today")
         close_sheet()
         record_open(f"sheet_open_{theme}", "fab_add_batch")
         close_sheet()
+    else:
+        print("!! sheet never opened", flush=True)
 
     # Date calculator tab
     if tap_text("Date calculator"):
