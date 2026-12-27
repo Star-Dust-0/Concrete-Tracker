@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      APP_ID: com.aistudio.concretecalc.vwxyz
+      APP_ID: com.stardust.mixtracker
       AVD_NAME: smoke-api35
       SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
     steps:
@@ -156,11 +156,23 @@ jobs:
           git push -f origin ci/diagnostics
           echo "pushed: $?"
 
+      - name: Stage the README screenshots
+        if: success() && inputs.commit_message != ''
+        run: |
+          set -e
+          mkdir -p docs
+          cp out/shots/main_dark.png docs/main_dark.png
+          cp out/shots/sheet_dark.png docs/sheet_dark.png
+          cp out/shots/calculator_dark.png docs/calculator_dark.png
+          if [ -f out/shots/about_dark.png ]; then cp out/shots/about_dark.png docs/about_dark.png; fi
+          ls -la docs
+
       - name: Commit the tested tree to main
         if: success() && inputs.commit_message != ''
         run: |
           set -e
           git checkout -B main
-          git add -u
+          git add -A
+          git status --short | head -20
           git commit -m "${{ inputs.commit_message }}"
           git push origin main
