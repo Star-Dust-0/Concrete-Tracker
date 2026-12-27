@@ -28,13 +28,16 @@ import com.example.ui.about.AboutActivity
 import com.example.ui.settings.SettingsActivity
 import com.example.util.DateUtils
 import com.google.android.material.tabs.TabLayout
+import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
+import dev.oneuiproject.oneui.delegates.ViewYTranslator
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
+import dev.oneuiproject.oneui.recyclerview.ktx.hideSoftInputOnScroll
 import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTranslator() {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
@@ -60,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         setupToolbar()
         setupFilterTabs()
         setupRecyclerView()
+        setupEmptyStateTranslation()
         setupFab()
         observeUiState()
         requestNotificationPermissionIfNeeded()
@@ -102,8 +106,18 @@ class MainActivity : AppCompatActivity() {
         binding.batchesRecycler.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = this@MainActivity.adapter
-            enableCoreSeslFeatures()
+            enableCoreSeslFeatures(fastScrollerEnabled = false)
+            hideSoftInputOnScroll()
         }
+        binding.fabAddBatch.hideOnScroll(binding.batchesRecycler)
+    }
+
+    private fun setupEmptyStateTranslation() {
+        translateYWithAppBar(
+            setOf(binding.emptyStateContainer),
+            binding.toolbarLayout.appBarLayout,
+            this
+        )
     }
 
     private fun setupFab() {
@@ -134,7 +148,7 @@ class MainActivity : AppCompatActivity() {
         binding.toolbarLayout.setSubtitle(subtitle)
 
         val isEmpty = state.batches.isEmpty()
-        binding.emptyStateContainer.isVisible = isEmpty
+        binding.nsvEmptyState.isVisible = isEmpty
         binding.batchesRecycler.isVisible = !isEmpty
         if (isEmpty) {
             if (state.totalCount == 0) {
@@ -143,6 +157,12 @@ class MainActivity : AppCompatActivity() {
             } else {
                 binding.emptyTitle.setText(R.string.empty_filtered_title)
                 binding.emptySubtitle.setText(R.string.empty_filtered_subtitle)
+            }
+            binding.emptyStateContainer.post {
+                val abl = binding.toolbarLayout.appBarLayout
+                val offset = abl.y.toInt()
+                binding.emptyStateContainer.translationY =
+                    (offset + abl.totalScrollRange) * -0.5f
             }
         }
     }
@@ -224,8 +244,10 @@ class MainActivity : AppCompatActivity() {
                 override fun onSearchModeToggle(searchView: SearchView, isActive: Boolean) {
                     if (isActive) {
                         searchView.queryHint = getString(R.string.search_hint)
+                        binding.fabAddBatch.hide()
                     } else {
                         viewModel.setSearchQuery("")
+                        binding.fabAddBatch.show()
                     }
                 }
             }

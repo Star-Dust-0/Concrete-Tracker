@@ -1,8 +1,7 @@
-## Concrete Tracker v2.0.0 — One UI 8 Redesign
+## Concrete Tracker v2.1.0 — Authentic One UI 8 Polish
 
-### What's New
-- **Authentic Samsung One UI 8 Redesign** powered by `tribalfs/oneui-design` (collapsing `ToolbarLayout`, One UI sub-tabs, `SemBottomSheetDialogFragment`, native `SeslDatePickerDialog`, `SeslTimePickerDialog`, `AppInfoLayout`, and One UI Color Palette support).
-- **Redesigned App Icon**: New 3D concrete test cube & calendar checkmark icon with One UI squircle adaptive & monochrome themed icon layers.
-- **Simple, Scannable Crushing Schedule**: Track pouring dates, mix names, projects, concrete grades, and cube counts with instant **7-day**, **28-day**, and optional **56-day** crushing dates (toggleable from Settings).
-- **Smart Crushing Notifications**: Automatic reminders **1 day before** each crushing test and **on the crushing day itself**, with customizable notification time in Settings.
-- **In-App Updates from Settings**: Check for new GitHub releases, view release notes, and download & install APKs directly from the Settings / About screen.
+### What's Improved
+- **Authentic One UI Toolbar Menu**: Moved **Settings** into the 3-dot overflow submenu directly above **About**, keeping the top bar clean and faithful to Samsung One UI guidelines.
+- **Centered Empty State (`AppBarAwareYTranslator`)**: Wrapped the empty state in a `NestedScrollView` with One UI's `AppBarAwareYTranslator` so it stays perfectly centered in the visible viewport without overlapping the `+` button.
+- **Smooth Collapsing Header on Swipe**: Swiping up anywhere on the empty state or mix list now smoothly collapses the expanded One UI header (both on the main screen and in Settings).
+- **One UI Scroll-Aware FAB & 26dp Cards**: Upgraded to `ScrollAwareFloatingActionButton` (auto-hides while scrolling and during search) and authentic 26dp One UI rounded cards.
