@@ -4,8 +4,8 @@
         Name="ConcreteTracker"
         TargetApi="26"
         TargetPackageName="com.aistudio.concretecalc.vwxyz"
-        VersionCode="3"
-        VersionName="2.0.0">
+        VersionCode="4"
+        VersionName="2.1.0">
         <Include RefName="SESL" />
     </AppMetaData>
 </ThemeMetaData>

@@ -20,8 +20,7 @@
             android:id="@+id/filter_tabs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginHorizontal="10dp"
             android:layout_marginBottom="8dp"
             android:background="@android:color/transparent"
             app:tabMode="scrollable" />
@@ -36,57 +35,73 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
+                android:nestedScrollingEnabled="true"
+                android:overScrollMode="always"
                 android:paddingHorizontal="10dp"
-                android:paddingTop="4dp"
+                android:paddingTop="2dp"
                 android:paddingBottom="96dp"
                 tools:listitem="@layout/item_concrete_batch" />
 
-            <!-- Empty State -->
-            <LinearLayout
-                android:id="@+id/empty_state_container"
+            <!-- Empty State wrapped in NestedScrollView so swiping up collapses the One UI header
+                 and AppBarAwareYTranslator keeps it dead-center in the visible area -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/nsv_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="36dp"
-                android:visibility="gone">
+                android:fillViewport="true"
+                android:nestedScrollingEnabled="true"
+                android:overScrollMode="always"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-                <ImageView
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:alpha="0.92"
-                    android:contentDescription="@string/app_name"
-                    android:src="@mipmap/ic_launcher" />
-
-                <TextView
-                    android:id="@+id/empty_title"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/empty_state_container"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_gravity="center"
                     android:gravity="center"
-                    android:text="@string/empty_title"
-                    android:textColor="@color/oneui_text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical"
+                    android:paddingHorizontal="36dp"
+                    android:paddingBottom="32dp">
 
-                <TextView
-                    android:id="@+id/empty_subtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:lineSpacingExtra="3dp"
-                    android:text="@string/empty_subtitle"
-                    android:textColor="@color/oneui_text_secondary"
-                    android:textSize="14sp" />
+                    <ImageView
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:alpha="0.92"
+                        android:contentDescription="@string/app_name"
+                        android:src="@mipmap/ic_launcher" />
 
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/empty_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center"
+                        android:text="@string/empty_title"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/empty_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/empty_subtitle"
+                        android:textColor="@color/oneui_text_secondary"
+                        android:textSize="13.5sp" />
+
+                </LinearLayout>
+
+            </androidx.core.widget.NestedScrollView>
 
         </FrameLayout>
 
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <dev.oneuiproject.oneui.widget.ScrollAwareFloatingActionButton
         android:id="@+id/fab_add_batch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -95,6 +110,7 @@
         android:layout_marginBottom="24dp"
         android:contentDescription="@string/action_add_mix"
         app:backgroundTint="?attr/colorPrimary"
+        app:layout_behavior="@null"
         app:layout_location="root"
         app:srcCompat="@drawable/ic_oneui_add"
         app:tint="@android:color/white" />
