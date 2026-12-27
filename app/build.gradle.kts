@@ -8,7 +8,7 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.concretecalc.vwxyz"
+    applicationId = "com.stardust.mixtracker"
     minSdk = 26
     targetSdk = 36
     versionCode = 9

@@ -10,7 +10,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG = "com.aistudio.concretecalc.vwxyz"
+PKG = "com.stardust.mixtracker"
 ACTIVITY = f"{PKG}/com.example.MainActivity"
 OUT = "out/shots"
 
@@ -57,7 +57,8 @@ def text_bounds(xml, label):
     except ET.ParseError:
         return None
     for node in root.iter("node"):
-        if (node.get("text") or "").strip() == label:
+        if ((node.get("text") or "").strip() == label
+                or (node.get("content-desc") or "").strip() == label):
             raw = node.get("bounds", "")
             nums = [int(v) for v in raw.replace("[", ",").replace("]", ",").split(",") if v.strip()]
             if len(nums) == 4:
@@ -85,24 +86,38 @@ def shot(name):
     print("shot", path, os.path.getsize(path), flush=True)
 
 
-def record_open(name, res_id):
-    """Record the sheet opening so the enter animation can be inspected frame by frame."""
+def record_action(name, point, delay=3.6, limit=8):
+    """Record a sheet open/close: the target coordinates are resolved BEFORE recording starts, so
+    the uiautomator dump (about a second) does not eat the animation."""
     os.makedirs(OUT, exist_ok=True)
     remote = f"/sdcard/{name}.mp4"
     rec = subprocess.Popen(
-        ["adb", "shell", "screenrecord", "--time-limit", "3", "--bit-rate", "4000000", remote],
+        ["adb", "shell", "screenrecord", "--time-limit", str(limit), "--size", "540x1200",
+         "--bit-rate", "4000000", remote],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    time.sleep(0.8)
-    tap(res_id, wait=0.2)
+    time.sleep(delay)
+    if point:
+        adb("shell", "input", "tap", str(point[0]), str(point[1]))
     rec.wait(timeout=30)
-    time.sleep(0.5)
+    time.sleep(0.4)
     local = f"{OUT}/{name}.mp4"
     with open(local, "wb") as handle:
         subprocess.run(["adb", "exec-out", "cat", remote], stdout=handle, check=False)
     adb("shell", "rm", "-f", remote)
     print("video", local, os.path.getsize(local), flush=True)
+
+
+def center(bounds):
+    return None if not bounds else ((bounds[0] + bounds[2]) // 2, (bounds[1] + bounds[3]) // 2)
+
+
+def reset_app():
+    """Force-stop and relaunch, so the rest of the capture works even if the sheet got stuck."""
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(1.0)
+    launch()
 
 
 def launch():
@@ -125,6 +140,7 @@ def capture(theme):
     shot(f"main_{theme}")
 
     # Add / edit sheet
+    fab = center(node_bounds(dump(), "fab_add_batch"))
     opened = tap("fab_add_batch", wait=3.0)
     if opened and not node_bounds(dump(), "btn_save"):
         print("sheet did not open, tapping again", flush=True)
@@ -135,11 +151,24 @@ def capture(theme):
         shot(f"sheet_{theme}_yesterday")
         tap("btn_quick_today", wait=1.2)
         shot(f"sheet_{theme}_today")
-        close_sheet()
-        record_open(f"sheet_open_{theme}", "fab_add_batch")
-        close_sheet()
-    else:
-        print("!! sheet never opened", flush=True)
+
+        cancel = center(node_bounds(dump(), "btn_cancel"))
+        print(f"[{theme}] fab={fab} cancel={cancel}", flush=True)
+
+        # close with Cancel (this is the user path) and verify
+        tap("btn_cancel", wait=1.8)
+        closed = node_bounds(dump(), "btn_cancel") is None
+        print(f"[{theme}] Cancel closes the sheet: {closed}", flush=True)
+
+        # record the open animation from the (now closed) main screen
+        record_action(f"sheet_open_{theme}", fab)
+        opened_again = node_bounds(dump(), "btn_save") is not None
+        print(f"[{theme}] sheet reopened for the close recording: {opened_again}", flush=True)
+
+        if opened_again:
+            record_action(f"sheet_close_{theme}", center(node_bounds(dump(), "btn_cancel")))
+            print(f"[{theme}] sheet closed after the close recording: "
+                  f"{node_bounds(dump(), 'btn_cancel') is None}", flush=True)
 
     # Date calculator tab
     if tap_text("Date calculator"):
@@ -170,6 +199,30 @@ def capture(theme):
     time.sleep(2.0)
     shot(f"appinfo_{theme}")
 
+def set_anim_scale(scale):
+    """Slow the system animations down (10 = ten times slower) so the sheet motion can be
+    measured frame by frame, then put the emulator back the way it was."""
+    for key in ("animator_duration_scale", "transition_animation_scale", "window_animation_scale"):
+        adb("shell", "settings", "put", "global", key, str(scale))
+    time.sleep(0.5)
+
+
+def slowmo():
+    """One extra pass with 10x slower animations: the open/close motion gets enough frames to be
+    measured and compared with the reference recording."""
+    set_anim_scale(10)
+    set_night("yes")
+    reset_app()
+    fab = center(node_bounds(dump(), "fab_add_batch"))
+    record_action("slow_open_dark", fab, delay=4.0, limit=12)
+    print(f"[slowmo] sheet open: {node_bounds(dump(), 'btn_save') is not None}", flush=True)
+    if node_bounds(dump(), "btn_save") is not None:
+        cancel = center(node_bounds(dump(), "btn_cancel"))
+        record_action("slow_close_dark", cancel, delay=4.0, limit=12)
+        print(f"[slowmo] sheet closed: {node_bounds(dump(), 'btn_cancel') is None}", flush=True)
+    set_anim_scale(1)
+    print("== slow motion done", flush=True)
+
 
 def main():
     print("== shots: dark", flush=True)
@@ -179,6 +232,7 @@ def main():
     set_night("no")
     capture("light")
     print("== shots done", flush=True)
+    slowmo()
 
 
 if __name__ == "__main__":
