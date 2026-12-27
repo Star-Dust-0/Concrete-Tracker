@@ -100,6 +100,8 @@ jobs:
           adb shell input keyevent 82 || true
           adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1 || true
           cat out/install.txt
+          # Grant the notification permission first so its runtime prompt does not take the focus.
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS > out/grant.txt 2>&1 || true
           adb logcat -c
           adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1 || true
           cat out/start.txt
@@ -115,10 +117,13 @@ jobs:
           grep -A 80 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
           resumed=$(grep -oE 'ResumedActivity: [^}]*' out/activities.txt | head -1)
           pid=$(cat out/pid.txt)
+          # Resource ids instead of visible text, so the check does not depend on the device locale.
+          screen_ids=$(grep -o "resource-id=\"$APP_ID:id/[a-z_]*\"" out/ui.xml | sort -u | wc -l)
           if [ -s out/crash.txt ]; then result=CRASH
           elif [ -z "$pid" ]; then result=NOT_RUNNING
-          elif ! echo "$resumed" | grep -q 'com.example'; then result=WRONG_SCREEN
-          elif ! grep -q 'app_name\|Concrete' out/ui.xml; then result=EMPTY_SCREEN
+          elif ! echo "$resumed" | grep -q "$APP_ID/com.example.MainActivity"; then result=WRONG_SCREEN
+          elif ! grep -q "id/empty_title" out/ui.xml; then result=EMPTY_SCREEN
+          elif [ "$screen_ids" -lt 3 ]; then result=SPARSE_SCREEN
           else result=OK
           fi
           {
@@ -127,11 +132,11 @@ jobs:
             echo "start: $(grep -E 'Status|Error|LaunchState|Activity' out/start.txt | tr '\n' ' ')"
             echo "pid: $pid"
             echo "resumed: $resumed"
-            echo "ui_has_app_name: $(grep -c 'Concrete\|حاسبة\|العينات' out/ui.xml)"
+            echo "app_view_ids_on_screen: $screen_ids"
           } > out/summary.txt
           cat out/summary.txt
           cat out/crash.txt
-          exit 0
+          [ "$result" = OK ] || exit 1
 
       - name: Publish diagnostics to the ci/diagnostics branch
         if: always()
