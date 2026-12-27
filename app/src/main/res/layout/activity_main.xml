@@ -43,13 +43,17 @@
                 tools:listitem="@layout/item_concrete_batch" />
 
             <!-- Empty State wrapped in NestedScrollView so swiping up collapses the One UI header
-                 and AppBarAwareYTranslator keeps it dead-center in the visible area -->
+                 and AppBarAwareYTranslator keeps it dead-center in the visible area.
+                 android:nestedScrollingEnabled is deliberately NOT set here: the framework View
+                 constructor applies that attribute by calling setNestedScrollingEnabled() before
+                 NestedScrollView's own constructor body has created its child helper, and the One UI
+                 NestedScrollView dereferences that helper directly -> NullPointerException at
+                 inflation. It is enabled in code once the view is inflated (MainActivity). -->
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/nsv_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fillViewport="true"
-                android:nestedScrollingEnabled="true"
                 android:overScrollMode="always"
                 android:visibility="gone"
                 tools:visibility="visible">
