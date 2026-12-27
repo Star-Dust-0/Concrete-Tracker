@@ -403,24 +403,26 @@
     <!-- One UI floating action bar: Cancel | Save -->
     <dev.oneuiproject.oneui.widget.RoundedLinearLayout
         android:id="@+id/action_bar"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="56dp"
-        android:layout_gravity="bottom"
+        android:layout_gravity="bottom|center_horizontal"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:background="@color/sheet_action_bar_bg"
         android:elevation="12dp"
         android:orientation="horizontal"
-        app:roundedCornerColor="@color/sheet_action_bar_bg"
+        app:roundedCornerColor="@color/oneui_sheet_surface"
         app:roundedCorners="all">
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_cancel"
             style="@style/OneUI.ButtonStyleTransparent"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:minWidth="104dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:text="@string/action_cancel"
             android:textColor="@color/oneui_text_primary"
             android:textSize="15sp"
@@ -429,16 +431,18 @@
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
             android:background="@color/oneui_divider" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_save"
             style="@style/OneUI.ButtonStyleTransparent"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:minWidth="104dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:text="@string/action_save"
             android:textColor="?attr/colorPrimary"
             android:textSize="15sp"
