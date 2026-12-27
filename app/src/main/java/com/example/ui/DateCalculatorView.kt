@@ -30,7 +30,7 @@ class DateCalculatorView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    private val binding = ViewDateCalculatorBinding.inflate(LayoutInflater.from(context), this)
+    private val binding = ViewDateCalculatorBinding.inflate(LayoutInflater.from(context), this, true)
 
     private var referenceDate: LocalDate = LocalDate.now()
     private var fromDate: LocalDate = LocalDate.now().minusDays(28)
