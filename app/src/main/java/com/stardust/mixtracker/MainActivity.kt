@@ -202,16 +202,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun openAddEditSheet(batch: ConcreteBatch?) {
         if (supportFragmentManager.findFragmentByTag(AddEditBatchBottomSheet.TAG) != null) return
-        val sheet = AddEditBatchBottomSheet.newInstance(batch)
-        sheet.onSaveListener = { saved ->
-            viewModel.saveBatch(saved) { isEdit ->
-                runOnUiThread {
-                    val msgRes = if (isEdit) R.string.batch_updated_success else R.string.batch_saved_success
-                    SemToast.makeText(this, msgRes, SemToast.LENGTH_SHORT).show()
-                }
-            }
-        }
-        sheet.show(supportFragmentManager, AddEditBatchBottomSheet.TAG)
+        // The sheet saves through the shared view model itself, so nothing to wire here.
+        AddEditBatchBottomSheet.newInstance(batch)
+            .show(supportFragmentManager, AddEditBatchBottomSheet.TAG)
     }
 
     private fun confirmDeleteBatch(batch: ConcreteBatch) {

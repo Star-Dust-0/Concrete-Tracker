@@ -33,9 +33,6 @@
     <color name="chip_text">#010102</color>
     <color name="chip_bg_selected">#0381FE</color>
     <color name="chip_text_selected">#FFFFFF</color>
-    <color name="sheet_handle">#1F000000</color>
     <color name="oneui_sheet_surface">#FFFFFF</color>
-    <color name="sheet_tile_bg">#F2F3F7</color>
     <!-- One UI text-field underline, measured from the Samsung reference dialog -->
-    <color name="sheet_field_underline">#4D000000</color>
 </resources>

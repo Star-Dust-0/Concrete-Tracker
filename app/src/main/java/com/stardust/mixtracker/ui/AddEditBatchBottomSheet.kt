@@ -1,127 +1,59 @@
 package com.stardust.mixtracker.ui
 
-import android.animation.ValueAnimator
-import android.app.Dialog
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import android.widget.ArrayAdapter
 import androidx.core.view.isVisible
+import androidx.lifecycle.ViewModelProvider
 import androidx.picker.app.SeslDatePickerDialog
 import com.stardust.mixtracker.R
 import com.stardust.mixtracker.data.AppPreferences
 import com.stardust.mixtracker.data.ConcreteBatch
 import com.stardust.mixtracker.databinding.SheetAddEditBatchBinding
 import com.stardust.mixtracker.util.DateUtils
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import dev.oneuiproject.oneui.app.SemBottomSheetDialogFragment
 import dev.oneuiproject.oneui.widget.SemToast
 import java.time.LocalDate
 
-class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
+/**
+ * Add / edit sheet, built the way the One UI design library expects it:
+ * [SemBottomSheetDialogFragment] supplies the sheet itself (expand behaviour, corners, blur,
+ * tablet max width) and the theme supplies the library's enter / exit window animation, so this
+ * class does not touch the dialog window at all.
+ */
+class AddEditBatchBottomSheet : SemBottomSheetDialogFragment(R.layout.sheet_add_edit_batch) {
 
     private var _binding: SheetAddEditBatchBinding? = null
     private val binding get() = _binding!!
+
+    // Activity-scoped, so a configuration change keeps the same view model the sheet saves to.
+    private val viewModel: MainViewModel by lazy {
+        ViewModelProvider(requireActivity())[MainViewModel::class.java]
+    }
 
     private var selectedDate: LocalDate = LocalDate.now()
     private var editingBatchId: Long = 0L
     private var createdAtMillis: Long = System.currentTimeMillis()
     private var enable56Day: Boolean = false
 
-    var onSaveListener: ((ConcreteBatch) -> Unit)? = null
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = SheetAddEditBatchBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
-    /**
-     * Material's BottomSheetDialogFragment always hands its dialog the Material sheet theme,
-     * which ignores the One UI sheet theme set on the app theme. Returning the One UI sheet theme
-     * here gives the sheet the library's surface, corner radius and enter / exit animation.
-     */
-    override fun getTheme(): Int = R.style.AppBottomSheetTheme
-
-    /**
-     * The One UI open animation is played on the sheet itself (see [animateIn]) with the library's
-     * own animation resource. The dialog window animation is switched off: it slides the whole
-     * window, so the scrim would travel together with the sheet instead of fading in place, which
-     * is not how the Samsung reference dialog behaves. Closing keeps the sheet's own hide
-     * animation, so the dismiss path is untouched.
-     */
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = super.onCreateDialog(savedInstanceState)
-        dialog.window?.setWindowAnimations(0)
-        return dialog
-    }
-
-    override fun onStart() {
-        super.onStart()
-        animateIn()
-    }
-
-    /** The Material sheet view that holds our content; its id comes from the Material library. */
-    private fun sheetView(): View? {
-        val dialog = dialog ?: return null
-        val id = resources.getIdentifier("design_bottom_sheet", "id", "com.google.android.material")
-        return if (id == 0) null else dialog.findViewById(id)
-    }
-
-    private fun isNightMode(): Boolean =
-        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-
-    private fun animateIn() {
-        val dialog = dialog ?: return
-        val sheet = sheetView() ?: return
-        val window = dialog.window ?: return
-        sheet.post {
-            if (!isAdded || sheet.height == 0) return@post
-            sheet.clearAnimation()
-            sheet.startAnimation(
-                AnimationUtils.loadAnimation(
-                    requireContext(),
-                    dev.oneuiproject.oneui.design.R.anim.oui_des_bottom_sheet_enter
-                )
-            )
-        }
-        val dimTarget = if (isNightMode()) 0.65f else 0.35f
-        ValueAnimator.ofFloat(0f, dimTarget).apply {
-            duration = 165
-            addUpdateListener { window.setDimAmount(it.animatedValue as Float) }
-            start()
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        _binding = SheetAddEditBatchBinding.bind(view)
 
-        // Open directly in the expanded state: the One UI animation is played on the sheet itself,
-        // so the Material expand animation must not run underneath it.
-        (dialog as? BottomSheetDialog)?.behavior?.apply {
-            skipCollapsed = true
-            state = BottomSheetBehavior.STATE_EXPANDED
-        }
+        // Set from code: the SESL NestedScrollView throws if this is applied from XML.
+        binding.nsvSheet.isNestedScrollingEnabled = true
 
         val prefs = AppPreferences(requireContext())
         enable56Day = prefs.is56DayEnabled
 
         val grades = resources.getStringArray(R.array.concrete_grades)
-        val spinnerAdapter = ArrayAdapter(
+        binding.spinnerGrade.adapter = ArrayAdapter(
             requireContext(),
             R.layout.spinner_item_oneui,
             grades
         ).apply {
             setDropDownViewResource(R.layout.spinner_dropdown_item_oneui)
         }
-        binding.spinnerGrade.adapter = spinnerAdapter
 
         val args = arguments
         editingBatchId = args?.getLong(ARG_ID, 0L) ?: 0L
@@ -134,17 +66,26 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
             binding.etCubeCount.setText((args?.getInt(ARG_CUBES, 6) ?: 6).toString())
             binding.etNotes.setText(args?.getString(ARG_NOTES, "").orEmpty())
             selectedDate = LocalDate.ofEpochDay(
-                args?.getLong(ARG_EPOCH_DAY, LocalDate.now().toEpochDay()) ?: LocalDate.now().toEpochDay()
+                args?.getLong(ARG_EPOCH_DAY, LocalDate.now().toEpochDay())
+                    ?: LocalDate.now().toEpochDay()
             )
-            createdAtMillis = args?.getLong(ARG_CREATED_AT, System.currentTimeMillis()) ?: System.currentTimeMillis()
-            val savedGrade = args?.getString(ARG_GRADE, prefs.defaultConcreteGrade) ?: prefs.defaultConcreteGrade
-            val idx = grades.indexOf(savedGrade).takeIf { it >= 0 } ?: grades.indexOf("C30").coerceAtLeast(0)
+            createdAtMillis = args?.getLong(ARG_CREATED_AT, System.currentTimeMillis())
+                ?: System.currentTimeMillis()
+            val savedGrade = args?.getString(ARG_GRADE, prefs.defaultConcreteGrade)
+                ?: prefs.defaultConcreteGrade
+            val idx = grades.indexOf(savedGrade).takeIf { it >= 0 }
+                ?: grades.indexOf("C30").coerceAtLeast(0)
             binding.spinnerGrade.setSelection(idx)
         } else {
             binding.tvSheetTitle.setText(R.string.sheet_add_title)
             val defaultIdx = grades.indexOf(prefs.defaultConcreteGrade).takeIf { it >= 0 } ?: 2
             binding.spinnerGrade.setSelection(defaultIdx)
             selectedDate = LocalDate.now()
+        }
+
+        // The date the user picked survives a configuration change.
+        savedInstanceState?.getLong(STATE_EPOCH_DAY)?.let {
+            if (it != 0L) selectedDate = LocalDate.ofEpochDay(it)
         }
 
         binding.preview56Container.isVisible = enable56Day
@@ -162,11 +103,7 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
         }
 
         binding.gradeRow.setOnClickListener { binding.spinnerGrade.performClick() }
-
-        binding.btnPickDate.setOnClickListener {
-            openSeslDatePicker()
-        }
-
+        binding.btnPickDate.setOnClickListener { openSeslDatePicker() }
         binding.btnCancel.setOnClickListener { dismiss() }
 
         binding.btnSave.setOnClickListener {
@@ -196,13 +133,24 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
                 notes = notes,
                 createdAtEpochMillis = createdAtMillis
             )
-            onSaveListener?.invoke(batch)
+            // Saving goes through the shared view model, so it survives a configuration change
+            // and the sheet no longer holds an in-memory callback into the activity.
+            val context = requireContext().applicationContext
+            viewModel.saveBatch(batch) { isEdit ->
+                val msgRes = if (isEdit) R.string.batch_updated_success else R.string.batch_saved_success
+                SemToast.makeText(context, msgRes, SemToast.LENGTH_SHORT).show()
+            }
             dismiss()
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_EPOCH_DAY, selectedDate.toEpochDay())
+    }
+
     private fun openSeslDatePicker() {
-        val dialog = SeslDatePickerDialog(
+        SeslDatePickerDialog(
             requireContext(),
             { _, year, monthOfYear, dayOfMonth ->
                 selectedDate = LocalDate.of(year, monthOfYear + 1, dayOfMonth)
@@ -211,8 +159,7 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
             selectedDate.year,
             selectedDate.monthValue - 1,
             selectedDate.dayOfMonth
-        )
-        dialog.show()
+        ).show()
     }
 
     private fun updateDatePreview() {
@@ -234,6 +181,7 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "AddEditBatchBottomSheet"
+        private const val STATE_EPOCH_DAY = "state_epoch_day"
         private const val ARG_ID = "arg_id"
         private const val ARG_PROJECT = "arg_project"
         private const val ARG_ELEMENT = "arg_element"

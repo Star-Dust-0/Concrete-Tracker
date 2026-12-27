@@ -5,9 +5,4 @@
         <item name="colorPrimaryDark">@color/oneui_primary_dark</item>
     </style>
 
-    <!-- Bottom sheet: the One UI design library theme, so the sheet gets the library's
-         enter / exit animation, corner radius and scrim instead of Material's defaults. -->
-    <style name="AppBottomSheetTheme" parent="OneUI.BottomSheetDialog.Light">
-        <item name="colorSurface">@color/oneui_sheet_surface</item>
-    </style>
 </resources>

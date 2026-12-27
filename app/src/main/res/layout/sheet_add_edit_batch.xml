@@ -1,122 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Add / edit sheet, built from One UI design library components:
-  - the dialog itself is dev.oneuiproject.oneui.app.SemBottomSheetDialogFragment (One UI sheet
-    theme + enter/exit animation from the library)
-  - the title uses OneUI.BottomSheetDialogTitleStyle
-  - the Cancel / Save bar is the One UI dialog button bar: two library-styled buttons
-    (OneUI.ButtonStyleTransparent) side by side on the sheet surface, full width, with a thin
-    divider above and a thin vertical divider between them. No capsule, no extra background.
-  Rows follow the One UI form pattern: small label, value, thin divider underneath.
+  Add / edit sheet, laid out the way oneui-design lays out its own bottom sheets
+  (see the library's fragment_bottomsheet.xml):
+  - a fixed drag handle and title at the top, with the native One UI divider under the title
+  - a scrollable body that only holds the form fields
+  - a fixed button bar at the bottom: two OneUI.ButtonStyleTransparent buttons on the sheet
+    surface (transparent background), full width, with a thin divider above and between them
+  The dialog itself is SemBottomSheetDialogFragment, so the library supplies the sheet surface,
+  the corners, the blur and the enter / exit animation.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        style="@style/OneUI.BottomSheet.DragHandle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tv_sheet_title"
+        style="@style/OneUI.BottomSheetDialogTitleStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:text="@string/sheet_add_title" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?seslDialogDivderColor" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nsv_sheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="72dp">
+        android:overScrollMode="always">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp">
-
-            <!-- Drag handle -->
-            <View
-                android:layout_width="32dp"
-                android:layout_height="4dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="18dp"
-                android:background="@drawable/bg_sheet_handle" />
-
-            <TextView
-                android:id="@+id/tv_sheet_title"
-                style="@style/OneUI.BottomSheetDialogTitleStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="@string/sheet_add_title" />
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp">
 
             <!-- Mix / element name -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/field_mix_name"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="12sp" />
 
-            <EditText
+            <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/et_mix_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@null"
                 android:hint="@string/field_mix_name_hint"
                 android:imeOptions="actionNext"
                 android:inputType="textCapSentences"
-                android:minHeight="42dp"
-                android:paddingStart="0dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="0dp"
-                android:paddingBottom="8dp"
+                android:minHeight="48dp"
                 android:singleLine="true"
                 android:textColor="@color/oneui_text_primary"
                 android:textColorHint="@color/oneui_text_secondary"
-                android:textSize="16sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/sheet_field_underline" />
+                android:textSize="16sp"
+                tools:ignore="Autofill" />
 
             <!-- Project name -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/field_project_name"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="12sp" />
 
-            <EditText
+            <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/et_project_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@null"
                 android:hint="@string/field_project_name_hint"
                 android:imeOptions="actionNext"
                 android:inputType="textCapSentences"
-                android:minHeight="42dp"
-                android:paddingStart="0dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="0dp"
-                android:paddingBottom="8dp"
+                android:minHeight="48dp"
                 android:singleLine="true"
                 android:textColor="@color/oneui_text_primary"
                 android:textColorHint="@color/oneui_text_secondary"
-                android:textSize="16sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/sheet_field_underline" />
+                android:textSize="16sp"
+                tools:ignore="Autofill" />
 
             <!-- Pour date: quick chips + date row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -164,10 +148,11 @@
                 android:id="@+id/btn_pick_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="44dp"
+                android:minHeight="48dp"
                 android:orientation="horizontal"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp">
@@ -193,13 +178,13 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/sheet_field_underline" />
+                android:background="@color/oneui_divider" />
 
             <!-- Crushing schedule preview: read-only One UI rows (label start, date end) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/preview_schedule_title"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="12sp" />
@@ -298,7 +283,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
@@ -315,11 +300,11 @@
                         android:textColor="@color/oneui_text_secondary"
                         android:textSize="12sp" />
 
-                    <!-- One UI dropdown row: value + chevron, no pill, no underline -->
                     <LinearLayout
                         android:id="@+id/grade_row"
                         android:layout_width="match_parent"
-                        android:layout_height="42dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -327,27 +312,16 @@
 
                         <androidx.appcompat.widget.AppCompatSpinner
                             android:id="@+id/spinner_grade"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="@null"
-                            android:paddingStart="0dp"
-                            android:paddingEnd="0dp" />
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="10dp"
-                            android:contentDescription="@string/field_concrete_grade"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ic_oui_keyboard_arrow_down"
-                            app:tint="@color/oneui_text_secondary" />
+                            android:spinnerMode="dropdown" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
+                    android:layout_marginStart="22dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -358,26 +332,19 @@
                         android:textColor="@color/oneui_text_secondary"
                         android:textSize="12sp" />
 
-                    <EditText
+                    <androidx.appcompat.widget.AppCompatEditText
                         android:id="@+id/et_cube_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@null"
                         android:imeOptions="actionNext"
                         android:inputType="number"
                         android:maxLength="3"
-                        android:minHeight="42dp"
-                        android:paddingTop="6dp"
-                        android:paddingBottom="6dp"
+                        android:minHeight="48dp"
                         android:singleLine="true"
                         android:text="6"
                         android:textColor="@color/oneui_text_primary"
-                        android:textSize="16sp" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/sheet_field_underline" />
+                        android:textSize="16sp"
+                        tools:ignore="Autofill" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -385,30 +352,23 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:text="@string/field_notes"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="12sp" />
 
-            <EditText
+            <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/et_notes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@null"
                 android:gravity="top|start"
                 android:hint="@string/field_notes_hint"
                 android:inputType="textCapSentences|textMultiLine"
-                android:minHeight="56dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
+                android:minHeight="60dp"
                 android:textColor="@color/oneui_text_primary"
                 android:textColorHint="@color/oneui_text_secondary"
-                android:textSize="16sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/sheet_field_underline" />
+                android:textSize="16sp"
+                tools:ignore="Autofill" />
 
             <Space
                 android:layout_width="match_parent"
@@ -421,15 +381,14 @@
         android:id="@+id/action_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/oneui_sheet_surface"
+        android:background="@android:color/transparent"
         android:orientation="vertical">
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
+            android:layout_marginStart="22dp"
+            android:layout_marginEnd="22dp"
             android:background="@color/oneui_divider" />
 
         <LinearLayout
@@ -470,4 +429,4 @@
                 android:textStyle="normal" />
         </LinearLayout>
     </LinearLayout>
-</FrameLayout>
+</LinearLayout>

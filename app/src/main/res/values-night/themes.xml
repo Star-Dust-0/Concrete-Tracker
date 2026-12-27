@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Bottom sheet: the One UI design library theme, so the sheet gets the library's
-         enter / exit animation, corner radius and scrim instead of Material's defaults. -->
-    <style name="AppBottomSheetTheme" parent="OneUI.BottomSheetDialog">
-        <item name="colorSurface">@color/oneui_sheet_surface</item>
-    </style>
-</resources>
