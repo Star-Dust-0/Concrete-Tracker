@@ -1,21 +1,41 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Concrete Tracker R8 / ProGuard Rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve Samsung One UI & SESL reflection-instantiated views, layouts, preferences, and interpolators
+-keep class dev.oneuiproject.oneui.layout.** { *; }
+-keep class dev.oneuiproject.oneui.widget.** { *; }
+-keep class dev.oneuiproject.oneui.preference.** { *; }
+-keep class androidx.appcompat.animation.SeslElasticInterpolator {
+    <init>(float, float);
+}
+-keep class androidx.picker.** { *; }
+-keep class androidx.preference.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep custom WorkManager worker & BroadcastReceiver
+-keep class com.example.notification.CrushingNotificationWorker { *; }
+-keep class com.example.notification.BootReceiver { *; }
+-keep class com.example.ui.settings.SettingsFragment { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Room database & entities
+-keep class com.example.data.ConcreteBatch { *; }
+-keep class * extends androidx.room.RoomDatabase
+
+# Strip verbose debug logs in release builds
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+}
+
+# Suppress harmless missing-class warnings from transitive libraries stripped by R8
+-dontwarn javax.annotation.**
+-dontwarn com.google.j2objc.**
+-dontwarn java.sql.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.mlkit.**
+-dontwarn androidx.camera.**
+-dontwarn com.airbnb.lottie.**
+-dontwarn com.google.zxing.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**

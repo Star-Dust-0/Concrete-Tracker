@@ -26,17 +26,22 @@ jobs:
           KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > debug.keystore; else keytool -genkey -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"; fi
-      - name: Run unit tests & build debug APK
+      - name: Run unit tests & build APKs (Debug + R8 Release check)
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
+          KEYSTORE_PATH: ${{ github.workspace }}/debug.keystore
+          STORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
         run: |
           set -o pipefail
-          gradle testDebugUnitTest assembleDebug 2>&1 | tee gradle.log || {
+          gradle testDebugUnitTest assembleDebug assembleRelease 2>&1 | tee gradle.log || {
             ERR=$(tail -n 45 gradle.log | tr '\n' ' ' | cut -c1-3500)
             echo "::error::Gradle failed: $ERR"
             exit 1
           }
+          ls -lh app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: concrete-tracker-debug-apk
