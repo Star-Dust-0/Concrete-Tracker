@@ -1,7 +1,14 @@
 # Concrete Tracker R8 / ProGuard Rules (One UI 8 + SESL8 safe)
 
-# Keep Samsung One UI Design Library & SESL Reflection / Rikka Refine
--keep class dev.oneuiproject.oneui.** { *; }
+# Keep Samsung One UI Design Library (excluding unused qr scanner) & SESL Reflection / Rikka Refine
+-keep class dev.oneuiproject.oneui.layout.** { *; }
+-keep class dev.oneuiproject.oneui.widget.** { *; }
+-keep class dev.oneuiproject.oneui.app.** { *; }
+-keep class dev.oneuiproject.oneui.dialog.** { *; }
+-keep class dev.oneuiproject.oneui.preference.** { *; }
+-keep class dev.oneuiproject.oneui.delegates.** { *; }
+-keep class dev.oneuiproject.oneui.utils.** { *; }
+-keep class dev.oneuiproject.oneui.ktx.** { *; }
 -keep class androidx.reflect.** { *; }
 -keep class dev.rikka.tools.refine.** { *; }
 
@@ -72,6 +79,7 @@
 -dontwarn java.sql.**
 -dontwarn javax.lang.model.**
 -dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.**
 -dontwarn androidx.camera.**
 -dontwarn com.airbnb.lottie.**
 -dontwarn com.google.zxing.**
