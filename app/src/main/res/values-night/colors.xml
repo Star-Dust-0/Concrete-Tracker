@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oneui_primary">#3E91FF</color>
+    <color name="oneui_primary_dark">#3E91FF</color>
+    <color name="oneui_surface">#17171A</color>
+    <color name="oneui_surface_subtle">#252529</color>
+    <color name="oneui_text_primary">#FAFAFA</color>
+    <color name="oneui_text_secondary">#A3A3AA</color>
+    <color name="oneui_divider">#22FFFFFF</color>
+
+    <!-- Status Pills (Dark Mode) -->
+    <color name="status_today_bg">#3B2310</color>
+    <color name="status_today_fg">#FFA24D</color>
+
+    <color name="status_tomorrow_bg">#122947</color>
+    <color name="status_tomorrow_fg">#66B0FF</color>
+
+    <color name="status_upcoming_bg">#25262B</color>
+    <color name="status_upcoming_fg">#B7BAC4</color>
+
+    <color name="status_done_bg">#113325</color>
+    <color name="status_done_fg">#4CD99B</color>
+
+    <color name="grade_badge_bg">#132A4A</color>
+    <color name="grade_badge_fg">#66B0FF</color>
+
+    <color name="danger_fg">#FF6B6B</color>
+    <color name="danger_bg">#3A1B1B</color>
+</resources>
