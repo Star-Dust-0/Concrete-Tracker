@@ -7,6 +7,10 @@ name: Emulator smoke (release APK)
 on:
   workflow_dispatch:
     inputs:
+      apk_url:
+        description: 'Optional: install this APK instead of building one (e.g. a release asset)'
+        required: false
+        default: ''
       patch_b64:
         description: 'Optional base64 git patch applied before building'
         required: false
@@ -55,7 +59,16 @@ jobs:
           keytool -genkey -keystore debug.keystore -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
 
+      - name: Download the APK to smoke test
+        if: inputs.apk_url != ''
+        run: |
+          set -e
+          mkdir -p app/build/outputs/apk/release
+          curl -fL --retry 3 -o app/build/outputs/apk/release/app-release.apk "${{ inputs.apk_url }}"
+          ls -l app/build/outputs/apk/release/app-release.apk
+
       - name: Build the release APK (R8)
+        if: inputs.apk_url == ''
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
