@@ -58,11 +58,13 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
           expected=0a8b609561f299eaba4518c57e558d506e3991bd0ac551cc167716241adad55f
-          actual=$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {print tolower($2)}' certs.txt)
+          # apksigner prints "Signer #1 certificate ..." on older build-tools and
+          # "V2 Signer: certificate ..." on newer ones, so match either form.
+          actual=$(grep -i 'certificate SHA-256 digest' certs.txt | head -1 | sed 's/.*digest: *//' | tr -d '[:space:]' | tr 'A-Z' 'a-z')
           [ "$actual" = "$expected" ] || { echo "::error::Unexpected signing certificate: ${actual:-none}"; exit 1; }
-          dn=$(awk -F': ' '/Signer #1 certificate DN/ {print $2}' certs.txt)
+          dn=$(grep -i 'certificate DN' certs.txt | head -1 | sed 's/.*DN: *//')
           case "$dn" in
-            *Morphe*) echo "::notice::Signed by CN=Morphe" ;;
+            *[Mm]orphe*) echo "::notice::Signed with the Morphe certificate" ;;
             *) echo "::error::Signer DN is not Morphe: ${dn:-none}"; exit 1 ;;
           esac
           echo "**Certificate SHA-256:** \`$actual\`" >> "$GITHUB_STEP_SUMMARY"
