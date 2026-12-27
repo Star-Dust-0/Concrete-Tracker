@@ -26,4 +26,15 @@
 
     <color name="danger_fg">#D93025</color>
     <color name="danger_bg">#FDECEA</color>
+
+    <!-- One UI form / chip colours -->
+    <color name="field_underline">#1F000000</color>
+    <color name="chip_bg">#F0F0F4</color>
+    <color name="chip_text">#49505C</color>
+    <color name="chip_bg_selected">#0381FE</color>
+    <color name="chip_text_selected">#FFFFFF</color>
+    <color name="sheet_handle">#1F000000</color>
+    <color name="sheet_action_bar_bg">#FFFFFF</color>
+    <color name="oneui_sheet_surface">#FFFFFF</color>
+    <color name="sheet_tile_bg">#F2F3F7</color>
 </resources>

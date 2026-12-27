@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupToolbar()
+        setupSectionTabs()
         setupFilterTabs()
         setupRecyclerView()
         setupEmptyStateTranslation()
@@ -71,6 +72,27 @@ class MainActivity : AppCompatActivity() {
     private fun setupToolbar() {
         binding.toolbarLayout.setTitle(getString(R.string.app_name))
         binding.toolbarLayout.setSubtitle(getString(R.string.app_subtitle_empty))
+    }
+
+    private fun setupSectionTabs() {
+        val tabLayout = binding.sectionTabs
+        tabLayout.seslSetSubTabStyle()
+        tabLayout.addTab(tabLayout.newTab().setText(R.string.section_samples))
+        tabLayout.addTab(tabLayout.newTab().setText(R.string.section_calculator))
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                showSection(tab.position == 1)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+    }
+
+    private fun showSection(calculator: Boolean) {
+        binding.samplesContainer.isVisible = !calculator
+        binding.dateCalculator.isVisible = calculator
+        binding.fabAddBatch.isVisible = !calculator
     }
 
     private fun setupFilterTabs() {

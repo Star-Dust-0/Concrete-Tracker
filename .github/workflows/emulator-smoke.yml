@@ -113,6 +113,9 @@ jobs:
           adb logcat -d -v threadtime > out/logcat.txt 2>&1 || true
           adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1 || true
           adb exec-out screencap -p > out/screen.png 2>&1 || true
+          echo "--- UI screenshots ---"
+          python3 ui-shots.py > out/shots.log 2>&1 || true
+          tail -40 out/shots.log
           adb emu kill > /dev/null 2>&1 || true
           grep -A 80 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
           resumed=$(grep -oE 'ResumedActivity: [^}]*' out/activities.txt | head -1)

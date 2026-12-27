@@ -1,3 +1,19 @@
+## Concrete Tracker v2.1.5 — One UI sheet, Date calculator tab
+
+### New
+- **Date calculator tab.** A second tab next to the samples list: pick a reference date, type a number of days (or tap 7 / 28 / 56), and the target date appears immediately. A second mode, *Days In Between*, shows the gap between two dates.
+- The tab switcher and the mode switcher are the One UI library's own segmented control (`FloatingActionBar`), with the sliding pill.
+
+### One UI fixes to the add / edit sheet
+- **Today / Yesterday now show the selection.** The chosen quick date is drawn as a filled One UI blue pill with white text, and it follows the date picker: pick today and *Today* lights up, pick yesterday and *Yesterday* does, pick any other date and neither is filled.
+- **Cancel / Save match One UI.** The two filled buttons are gone. The sheet now has a floating rounded action bar with an equal-width *Cancel* and *Save*, a thin divider between them, and the primary action in One UI blue.
+- **Sheet colours follow One UI.** Fields are the One UI form pattern: a small secondary label, the value, and a thin divider underneath, on the One UI sheet surface, in both light and dark mode.
+- **Sheet motion is the library's own.** The sheet uses the One UI bottom sheet theme and its enter/exit animation, and dragging it down dismisses it with the same motion.
+
+### Notes
+- The sheet is still the same `SemBottomSheetDialogFragment` from the One UI design library, so it inherits the library's sheet surface, corner radius and scrim.
+- No data or database changes: existing samples and reminders are untouched.
+
 ## Concrete Tracker v2.1.4 — Startup crash fixed
 
 ### What's Fixed

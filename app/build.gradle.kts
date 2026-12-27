@@ -11,8 +11,8 @@ android {
     applicationId = "com.aistudio.concretecalc.vwxyz"
     minSdk = 26
     targetSdk = 36
-    versionCode = 8
-    versionName = "2.1.4"
+    versionCode = 9
+    versionName = "2.1.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables { useSupportLibrary = true }
