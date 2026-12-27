@@ -2,7 +2,8 @@
 
 ### New
 - **Date calculator tab.** A second tab next to the samples list: pick a reference date, type a number of days (or tap 7 / 28 / 56), and the target date appears immediately. A second mode, *Days In Between*, shows the gap between two dates.
-- The tab switcher and the mode switcher are the One UI library's own segmented control (`FloatingActionBar`), with the sliding pill.
+- The section switcher uses the One UI library's own segmented control (`FloatingActionBar`), with the sliding pill; the calculator's two modes use the One UI sub-tab style.
+- **New app icon.** The concrete cube with the calendar badge, used exactly as supplied. It ships as an adaptive icon on Android 8+ (background and foreground layers) with the plain PNG below that.
 
 ### One UI fixes to the add / edit sheet
 - **Today / Yesterday now show the selection.** The chosen quick date is drawn as a filled One UI blue pill with white text, and it follows the date picker: pick today and *Today* lights up, pick yesterday and *Yesterday* does, pick any other date and neither is filled.
