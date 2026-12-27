@@ -110,7 +110,6 @@
         android:layout_marginBottom="24dp"
         android:contentDescription="@string/action_add_mix"
         app:backgroundTint="?attr/colorPrimary"
-        app:layout_behavior="@null"
         app:layout_location="root"
         app:srcCompat="@drawable/ic_oneui_add"
         app:tint="@android:color/white" />

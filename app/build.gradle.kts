@@ -11,8 +11,8 @@ android {
     applicationId = "com.aistudio.concretecalc.vwxyz"
     minSdk = 26
     targetSdk = 36
-    versionCode = 4
-    versionName = "2.1.0"
+    versionCode = 5
+    versionName = "2.1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables { useSupportLibrary = true }
@@ -36,12 +36,24 @@ android {
 
   buildTypes {
     release {
-      isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
+      isCrunchPngs = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
     }
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
+  }
+
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/LICENSE*",
+        "META-INF/NOTICE*",
+        "META-INF/DEPENDENCIES",
+        "META-INF/*.version"
+      )
+    }
   }
 
   compileOptions {
@@ -80,9 +92,12 @@ configurations.implementation {
 }
 
 dependencies {
-  // Samsung OneUI 8 Design Library (bundles SESL8 AndroidX + SESL Material)
-  implementation(libs.oneui.design)
-  implementation(libs.oneui.icons)
+  // Samsung OneUI 8 Design Library (exclude unused Camera/MLKit QR dependencies to shrink APK size)
+  implementation(libs.oneui.design) {
+    exclude(group = "com.google.mlkit")
+    exclude(group = "com.google.android.gms", module = "play-services-mlkit-barcode-scanning")
+    exclude(group = "androidx.camera")
+  }
 
   // AndroidX Core Architecture
   implementation(libs.androidx.activity.ktx)
