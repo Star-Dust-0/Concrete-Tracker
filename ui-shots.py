@@ -144,6 +144,13 @@ def capture(theme):
         shot(f"calculator_{theme}_between")
         tap_text("Samples", wait=1.0)
 
+    # About screen, which shows the app icon
+    if tap_text("More options", wait=1.0):
+        if tap_text("About app", wait=2.0):
+            shot(f"about_{theme}")
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(1.2)
+
     # Launcher icon as the system draws it
     adb("shell", "am", "start", "-a", "android.settings.APPLICATION_DETAILS_SETTINGS",
         "-d", f"package:{PKG}")
