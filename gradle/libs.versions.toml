@@ -1,7 +1,7 @@
 [versions]
-agp = "9.1.1"
-kotlin = "2.2.10"
-googleDevtoolsKsp = "2.3.5"
+agp = "9.3.2"
+kotlin = "2.4.10"
+googleDevtoolsKsp = "2.3.11"
 
 # OneUI 8 & Icons
 oneuiDesign = "0.9.20+oneui8"
