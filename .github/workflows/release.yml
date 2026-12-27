@@ -93,7 +93,7 @@ jobs:
           import re, sys
           version = sys.argv[1]
           text = open('RELEASE_NOTES.md', encoding='utf-8').read()
-          found = re.search(rf'^##[^\n]*v{re.escape(version)}\b(.*?)(?=^##|\Z)', text, re.S | re.M)
+          found = re.search(rf'^##[^\n]*v{re.escape(version)}\b[^\n]*\n(.*?)(?=^##(?!#)|\Z)', text, re.S | re.M)
           body = (found.group(1) if found else '').strip()
           print(body if body else f'Concrete Tracker {version}')
           PY
