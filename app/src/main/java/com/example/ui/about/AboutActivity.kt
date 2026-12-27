@@ -100,7 +100,7 @@ class AboutActivity : AppCompatActivity() {
     private fun startApkDownload(release: ReleaseInfo) {
         val progressDialog = ProgressDialog(this).apply {
             setCancelable(false)
-            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+            setProgressStyle(ProgressDialog.ProgressStyle.HORIZONTAL)
             setMessage(getString(R.string.update_starting_download))
             max = 100
             show()

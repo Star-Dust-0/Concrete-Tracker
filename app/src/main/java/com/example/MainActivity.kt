@@ -29,6 +29,7 @@ import com.example.ui.settings.SettingsActivity
 import com.example.util.DateUtils
 import com.google.android.material.tabs.TabLayout
 import dev.oneuiproject.oneui.layout.ToolbarLayout
+import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
 import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -101,8 +102,7 @@ class MainActivity : AppCompatActivity() {
         binding.batchesRecycler.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = this@MainActivity.adapter
-            seslSetFillBottomEnabled(true)
-            seslSetLastRoundedCorner(true)
+            enableCoreSeslFeatures()
         }
     }
 

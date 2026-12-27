@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import androidx.picker.app.SeslTimePickerDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -18,6 +17,7 @@ import com.example.data.AppPreferences
 import com.example.notification.NotificationHelper
 import com.example.notification.NotificationScheduler
 import com.example.ui.about.AboutActivity
+import dev.oneuiproject.oneui.ktx.showTimePickerDialog
 import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -107,19 +107,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun openTimePicker() {
-        val is24Hour = DateFormat.is24HourFormat(requireContext())
-        SeslTimePickerDialog(
-            requireContext(),
-            { _, hourOfDay, minute ->
-                appPrefs.notificationHour = hourOfDay
-                appPrefs.notificationMinute = minute
-                notifTimePref?.summary = formatNotificationTime()
-                rescheduleNotifications()
-            },
-            appPrefs.notificationHour,
-            appPrefs.notificationMinute,
-            is24Hour
-        ).show()
+        requireContext().showTimePickerDialog(
+            hour = appPrefs.notificationHour,
+            minute = appPrefs.notificationMinute
+        ) { _, hourOfDay, minute ->
+            appPrefs.notificationHour = hourOfDay
+            appPrefs.notificationMinute = minute
+            notifTimePref?.summary = formatNotificationTime()
+            rescheduleNotifications()
+        }
     }
 
     private fun formatNotificationTime(): String {
