@@ -6,7 +6,7 @@
     <color name="oneui_surface_subtle">#252529</color>
     <color name="oneui_text_primary">#FAFAFA</color>
     <color name="oneui_text_secondary">#A3A3AA</color>
-    <color name="oneui_divider">#22FFFFFF</color>
+    <color name="oneui_divider">#26FFFFFF</color>
 
     <!-- Status Pills (Dark Mode) -->
     <color name="status_today_bg">#3B2310</color>
@@ -29,12 +29,13 @@
 
     <!-- One UI form / chip colours -->
     <color name="field_underline">#2EFFFFFF</color>
-    <color name="chip_bg">#2C2C31</color>
-    <color name="chip_text">#C9C9CE</color>
+    <color name="chip_bg">#38383D</color>
+    <color name="chip_text">#FAFAFA</color>
     <color name="chip_bg_selected">#3E91FF</color>
     <color name="chip_text_selected">#FFFFFF</color>
     <color name="sheet_handle">#33FFFFFF</color>
-    <color name="sheet_action_bar_bg">#33333A</color>
     <color name="oneui_sheet_surface">#2B2B2F</color>
     <color name="sheet_tile_bg">#3A3A40</color>
+    <!-- One UI text-field underline, measured from the Samsung reference dialog -->
+    <color name="sheet_field_underline">#80FFFFFF</color>
 </resources>

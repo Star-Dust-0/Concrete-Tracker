@@ -34,7 +34,7 @@ sealed interface UpdateCheckResult {
 object AppUpdateManager {
 
     private const val REPO_OWNER = "Star-Dust-0"
-    private const val REPO_NAME = "Concrete-Tracker"
+    private const val REPO_NAME = "MixTracker"
     private const val LATEST_RELEASE_URL =
         "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
     const val REPO_URL = "https://github.com/$REPO_OWNER/$REPO_NAME"
@@ -133,7 +133,7 @@ object AppUpdateManager {
 
                 val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updatesDir.listFiles()?.forEach { it.delete() }
-                val targetFile = File(updatesDir, release.apkFileName ?: "Concrete-Tracker-${release.tagName}.apk")
+                val targetFile = File(updatesDir, release.apkFileName ?: "MixTracker-${release.tagName}.apk")
 
                 body.byteStream().use { input ->
                     FileOutputStream(targetFile).use { output ->

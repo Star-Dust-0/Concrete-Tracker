@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/icon.png" alt="Concrete Tracker app icon" width="96" height="96">
+<img src="docs/icon.png" alt="MixTracker app icon" width="96" height="96">
 
-# Concrete Samples Calculator
+# MixTracker
 
 **Cube test dates, date gaps and a sample log for civil engineers on site.**
 
@@ -10,11 +10,18 @@
 ![Version](https://img.shields.io/badge/version-1.1.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Download](https://github.com/Star-Dust-0/Concrete-Tracker/releases/latest) · [Features](#features) · [Install](#download-and-install)
+[Download](https://github.com/Star-Dust-0/MixTracker/releases/latest) · [Features](#features) · [Install](#download-and-install)
 
 </div>
 
 An Android app for civil engineers and site supervisors: it works out concrete cube test dates (7, 28 and 56 days), measures the gap between two dates, and keeps a local record of every sample on the project.
+
+## Screenshots
+
+| Samples | New pour record |
+| :---: | :---: |
+| ![Samples list in the dark theme](docs/main_dark.png) | ![New concrete mix sheet](docs/sheet_dark.png) |
+| ![Date calculator](docs/calculator_dark.png) | ![About screen](docs/about_dark.png) |
 
 ## Features
 
@@ -32,9 +39,9 @@ An Android app for civil engineers and site supervisors: it works out concrete c
 
 ## Download and install
 
-The current version is **1.1.0**. Get the APK from the [releases page](https://github.com/Star-Dust-0/Concrete-Tracker/releases/latest):
+The current version is **1.1.0**. Get the APK from the [releases page](https://github.com/Star-Dust-0/MixTracker/releases/latest):
 
-1. Download `Concrete-Tracker-v1.1.0-signed.apk`.
+1. Download `MixTracker-v1.1.0-signed.apk`.
 2. Open it on the phone.
 3. Allow installing from this source when Android asks.
 
@@ -46,7 +53,7 @@ The current version is **1.1.0**. Get the APK from the [releases page](https://g
 ## Project structure
 
 ```
-Concrete-Tracker/
+MixTracker/
 ├── app/
 │   ├── src/main/            the app code and resources
 │   └── src/test/            unit tests
@@ -58,7 +65,7 @@ Concrete-Tracker/
 
 ## Branches and releases
 
-`main` is the only branch, and every change lands on it. Releases are cut from `main` as signed APKs published on the [releases page](https://github.com/Star-Dust-0/Concrete-Tracker/releases), and the notes for each one live in `RELEASE_NOTES.md`, not in this file.
+`main` is the only branch, and every change lands on it. Releases are cut from `main` as signed APKs published on the [releases page](https://github.com/Star-Dust-0/MixTracker/releases), and the notes for each one live in `RELEASE_NOTES.md`, not in this file.
 
 ## License
 

@@ -1,3 +1,14 @@
+## MixTracker v2.2.0 - new name, new package
+
+### Changed
+- **The app is now MixTracker.** The name on the home screen, in the About screen and in the repository.
+- **New package name, `com.stardust.mixtracker`.** Android treats this as a different app, so 2.2.0 does not install over an older version. Uninstall the old app first: anything saved inside it is removed with it.
+
+### One UI add / edit sheet
+- **The Cancel / Save bar matches One UI.** The two actions are plain text on the sheet surface, full width, with a thin divider above the bar and a thin divider between the two actions. Save is One UI blue, Cancel uses the primary text colour.
+- **Values use the primary text colour** and labels stay secondary, with no blue anywhere except the primary action.
+- **The sheet opens and closes with the One UI bottom sheet motion.**
+
 ## Concrete Tracker v2.1.5 — One UI sheet, Date calculator tab
 
 ### New

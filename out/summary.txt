@@ -1,6 +1,0 @@
-SMOKE_RESULT=OK
-install: Performing Streamed Install Success 
-start: Starting: Intent { cmp=com.stardust.mixtracker/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.stardust.mixtracker/com.example.MainActivity 
-pid: 2574
-resumed: ResumedActivity: ActivityRecord{2b32ee4 u0 com.stardust.mixtracker/com.example.MainActivity t8
-app_view_ids_on_screen: 24

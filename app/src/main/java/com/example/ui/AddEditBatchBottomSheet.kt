@@ -1,9 +1,12 @@
 package com.example.ui
 
+import android.animation.ValueAnimator
+import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AnimationUtils
 import android.widget.ArrayAdapter
 import androidx.core.view.isVisible
 import androidx.picker.app.SeslDatePickerDialog
@@ -12,6 +15,8 @@ import com.example.data.AppPreferences
 import com.example.data.ConcreteBatch
 import com.example.databinding.SheetAddEditBatchBinding
 import com.example.util.DateUtils
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import dev.oneuiproject.oneui.app.SemBottomSheetDialogFragment
 import dev.oneuiproject.oneui.widget.SemToast
 import java.time.LocalDate
@@ -44,8 +49,66 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
      */
     override fun getTheme(): Int = R.style.AppBottomSheetTheme
 
+    /**
+     * The One UI open animation is played on the sheet itself (see [animateIn]) with the library's
+     * own animation resource. The dialog window animation is switched off: it slides the whole
+     * window, so the scrim would travel together with the sheet instead of fading in place, which
+     * is not how the Samsung reference dialog behaves. Closing keeps the sheet's own hide
+     * animation, so the dismiss path is untouched.
+     */
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.window?.setWindowAnimations(0)
+        return dialog
+    }
+
+    override fun onStart() {
+        super.onStart()
+        animateIn()
+    }
+
+    /** The Material sheet view that holds our content; its id comes from the Material library. */
+    private fun sheetView(): View? {
+        val dialog = dialog ?: return null
+        val id = resources.getIdentifier("design_bottom_sheet", "id", "com.google.android.material")
+        return if (id == 0) null else dialog.findViewById(id)
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    private fun animateIn() {
+        val dialog = dialog ?: return
+        val sheet = sheetView() ?: return
+        val window = dialog.window ?: return
+        sheet.post {
+            if (!isAdded || sheet.height == 0) return@post
+            sheet.clearAnimation()
+            sheet.startAnimation(
+                AnimationUtils.loadAnimation(
+                    requireContext(),
+                    dev.oneuiproject.oneui.design.R.anim.oui_des_bottom_sheet_enter
+                )
+            )
+        }
+        val dimTarget = if (isNightMode()) 0.65f else 0.35f
+        ValueAnimator.ofFloat(0f, dimTarget).apply {
+            duration = 165
+            addUpdateListener { window.setDimAmount(it.animatedValue as Float) }
+            start()
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Open directly in the expanded state: the One UI animation is played on the sheet itself,
+        // so the Material expand animation must not run underneath it.
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            skipCollapsed = true
+            state = BottomSheetBehavior.STATE_EXPANDED
+        }
 
         val prefs = AppPreferences(requireContext())
         enable56Day = prefs.is56DayEnabled
@@ -53,10 +116,10 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
         val grades = resources.getStringArray(R.array.concrete_grades)
         val spinnerAdapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_item,
+            R.layout.spinner_item_oneui,
             grades
         ).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            setDropDownViewResource(R.layout.spinner_dropdown_item_oneui)
         }
         binding.spinnerGrade.adapter = spinnerAdapter
 
@@ -85,6 +148,7 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
         }
 
         binding.preview56Container.isVisible = enable56Day
+        binding.preview56Divider.isVisible = enable56Day
         updateDatePreview()
 
         binding.btnQuickToday.setOnClickListener {
@@ -96,6 +160,8 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment() {
             selectedDate = LocalDate.now().minusDays(1)
             updateDatePreview()
         }
+
+        binding.gradeRow.setOnClickListener { binding.spinnerGrade.performClick() }
 
         binding.btnPickDate.setOnClickListener {
             openSeslDatePicker()

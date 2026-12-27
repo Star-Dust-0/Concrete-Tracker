@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">رصد الخرسانة</string>
+    <string name="app_name">MixTracker</string>
     <string name="app_subtitle_empty">رصد تواريخ الصب ومواعيد تكسير المكعبات</string>
     <string name="app_subtitle_count">%1$d خلطات • %2$d كسر قريب</string>
     <string name="app_subtitle_all_clear">%1$d خلطات مسجلة</string>
