@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.data.ConcreteBatch
 import com.example.databinding.ActivityMainBinding
 import com.example.notification.NotificationHelper
@@ -28,8 +29,6 @@ import com.example.ui.about.AboutActivity
 import com.example.ui.settings.SettingsActivity
 import com.example.util.DateUtils
 import com.google.android.material.tabs.TabLayout
-import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
-import dev.oneuiproject.oneui.delegates.ViewYTranslator
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
 import dev.oneuiproject.oneui.recyclerview.ktx.hideSoftInputOnScroll
@@ -37,7 +36,7 @@ import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTranslator() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
@@ -108,16 +107,25 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
             adapter = this@MainActivity.adapter
             enableCoreSeslFeatures(fastScrollerEnabled = false)
             hideSoftInputOnScroll()
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dy > 8 && binding.fabAddBatch.isShown) {
+                        binding.fabAddBatch.hide()
+                    } else if (dy < -8 && !binding.fabAddBatch.isShown) {
+                        binding.fabAddBatch.show()
+                    }
+                }
+            })
         }
-        binding.fabAddBatch.hideOnScroll(binding.batchesRecycler)
     }
 
     private fun setupEmptyStateTranslation() {
-        translateYWithAppBar(
-            setOf(binding.emptyStateContainer),
-            binding.toolbarLayout.appBarLayout,
-            this
-        )
+        binding.toolbarLayout.appBarLayout.addOnOffsetChangedListener { appBarLayout, verticalOffset ->
+            if (binding.nsvEmptyState.isVisible) {
+                binding.emptyStateContainer.translationY =
+                    (verticalOffset + appBarLayout.totalScrollRange) * -0.5f
+            }
+        }
     }
 
     private fun setupFab() {
@@ -160,9 +168,8 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
             }
             binding.emptyStateContainer.post {
                 val abl = binding.toolbarLayout.appBarLayout
-                val offset = abl.y.toInt()
                 binding.emptyStateContainer.translationY =
-                    (offset + abl.totalScrollRange) * -0.5f
+                    (abl.y.toInt() + abl.totalScrollRange) * -0.5f
             }
         }
     }
