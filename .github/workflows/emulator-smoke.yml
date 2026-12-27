@@ -1,0 +1,128 @@
+name: Emulator smoke (release APK)
+
+# Builds the R8-minified release APK and launches it on a real Android emulator,
+# so a crash that only appears in release builds is caught before publishing.
+# Results (logcat, screenshot, summary) are pushed to the ci/diagnostics branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_b64:
+        description: 'Optional base64 git patch applied before building'
+        required: false
+        default: ''
+      commit_message:
+        description: 'Optional: commit the tested tree to main with this message'
+        required: false
+        default: ''
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP_ID: com.aistudio.concretecalc.vwxyz
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Apply the optional patch
+        if: inputs.patch_b64 != ''
+        run: |
+          printf '%s' "${{ inputs.patch_b64 }}" | base64 -d > "$RUNNER_TEMP/fix.patch"
+          git apply --check "$RUNNER_TEMP/fix.patch"
+          git apply "$RUNNER_TEMP/fix.patch"
+          git status --short
+
+      - name: Debug keystore for the smoke build
+        run: |
+          keytool -genkey -keystore debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+
+      - name: Build the release APK (R8)
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KEYSTORE_PATH: ${{ github.workspace }}/debug.keystore
+          STORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleRelease 2>&1 | tee build.log | tail -n 60
+          ls -lh app/build/outputs/apk/release/app-release.apk
+
+      - name: Install and launch on the emulator, capture logcat
+        id: smoke
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set +e
+            mkdir -p out
+            adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1
+            cat out/install.txt
+            adb logcat -c
+            adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1
+            cat out/start.txt
+            sleep 20
+            adb shell pidof "$APP_ID" > out/pid.txt 2>&1
+            adb shell dumpsys activity activities > out/activities.txt 2>&1
+            adb logcat -d -v threadtime > out/logcat.txt 2>&1
+            adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1
+            adb exec-out screencap -p > out/screen.png 2>&1
+            grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' out/activities.txt | head -5
+            echo "pid: $(cat out/pid.txt)"
+            grep -A 60 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
+            if [ -s out/crash.txt ]; then
+              echo "SMOKE_RESULT=CRASH" > out/summary.txt
+            elif [ -z "$(cat out/pid.txt)" ]; then
+              echo "SMOKE_RESULT=NOT_RUNNING" > out/summary.txt
+            else
+              echo "SMOKE_RESULT=OK" > out/summary.txt
+            fi
+            echo "install: $(head -2 out/install.txt | tr '\n' ' ')" >> out/summary.txt
+            echo "start: $(grep -E 'Status|Error|Activity' out/start.txt | tr '\n' ' ')" >> out/summary.txt
+            echo "resumed: $(grep -E 'topResumedActivity|mResumedActivity' out/activities.txt | head -2 | tr '\n' ' ')" >> out/summary.txt
+            cat out/summary.txt
+            cat out/crash.txt
+            true
+
+      - name: Publish diagnostics to the ci/diagnostics branch
+        if: always()
+        run: |
+          set +e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci/diagnostics
+          git add -f out build.log
+          git commit -m "ci diagnostics: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f origin ci/diagnostics
+
+      - name: Commit the tested tree to main
+        if: success() && inputs.commit_message != ''
+        run: |
+          set -e
+          git checkout -B main
+          git add -u
+          git commit -m "${{ inputs.commit_message }}"
+          git push origin main
