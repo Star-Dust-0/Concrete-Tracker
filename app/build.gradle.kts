@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.stardust.mixtracker"
   compileSdk { version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {

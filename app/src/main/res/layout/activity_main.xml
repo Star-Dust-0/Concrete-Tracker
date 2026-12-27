@@ -121,7 +121,7 @@
 
         </LinearLayout>
 
-        <com.example.ui.DateCalculatorView
+        <com.stardust.mixtracker.ui.DateCalculatorView
             android:id="@+id/date_calculator"
             android:layout_width="match_parent"
             android:layout_height="0dp"

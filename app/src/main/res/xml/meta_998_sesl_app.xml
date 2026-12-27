@@ -3,7 +3,7 @@
     <AppMetaData
         Name="ConcreteTracker"
         TargetApi="26"
-        TargetPackageName="com.example"
+        TargetPackageName="com.stardust.mixtracker"
         VersionCode="8"
         VersionName="2.1.4">
         <Include RefName="SESL" />

@@ -42,7 +42,7 @@
 -keep class androidx.preference.** { *; }
 
 # Keep App Workers, ViewModels, Receivers, Fragments, and Room Database / Entities
--keep class com.example.ConcreteTrackerApp { *; }
+-keep class com.stardust.mixtracker.ConcreteTrackerApp { *; }
 -keep public class * extends androidx.lifecycle.ViewModel {
     public <init>(...);
 }
@@ -52,11 +52,11 @@
 -keep public class * extends androidx.work.ListenableWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
--keep class com.example.notification.CrushingNotificationWorker { *; }
--keep class com.example.notification.BootReceiver { *; }
--keep class com.example.ui.settings.SettingsFragment { *; }
--keep class com.example.ui.AddEditBatchBottomSheet { *; }
--keep class com.example.data.ConcreteBatch { *; }
+-keep class com.stardust.mixtracker.notification.CrushingNotificationWorker { *; }
+-keep class com.stardust.mixtracker.notification.BootReceiver { *; }
+-keep class com.stardust.mixtracker.ui.settings.SettingsFragment { *; }
+-keep class com.stardust.mixtracker.ui.AddEditBatchBottomSheet { *; }
+-keep class com.stardust.mixtracker.data.ConcreteBatch { *; }
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class * { *; }
 

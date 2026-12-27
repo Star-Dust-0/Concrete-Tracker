@@ -11,7 +11,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PKG = "com.stardust.mixtracker"
-ACTIVITY = f"{PKG}/com.example.MainActivity"
+ACTIVITY = f"{PKG}/com.stardust.mixtracker.MainActivity"
 OUT = "out/shots"
 
 
