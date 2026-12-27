@@ -120,6 +120,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupEmptyStateTranslation() {
+        // Nested scrolling is turned on here rather than with android:nestedScrollingEnabled in the
+        // layout: the framework applies that attribute from the View constructor, before
+        // NestedScrollView has created its nested-scrolling child helper, which crashes at inflation.
+        binding.nsvEmptyState.isNestedScrollingEnabled = true
         binding.toolbarLayout.appBarLayout.addOnOffsetChangedListener { appBarLayout, verticalOffset ->
             if (binding.nsvEmptyState.isVisible) {
                 binding.emptyStateContainer.translationY =
