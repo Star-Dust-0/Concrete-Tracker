@@ -1,3 +1,13 @@
+## Concrete Tracker v2.1.4 — Startup crash fixed
+
+### What's Fixed
+- **The app opens again.** 2.1.0 – 2.1.3 crashed the moment they launched: the main screen died while it was still being built, before anything was drawn.
+- **Why:** the empty-state `NestedScrollView` carried `android:nestedScrollingEnabled="true"` in `activity_main.xml`. The framework applies that attribute from inside the `View` constructor, so it called `setNestedScrollingEnabled()` before `NestedScrollView`'s own constructor body had created its nested-scrolling helper. The One UI `NestedScrollView` reads that helper field directly, so the call threw `NullPointerException` and took the activity down. It was never an R8 or minification problem; it failed the same way in any build type.
+- **The fix:** the attribute is gone from the layout, and nested scrolling is switched on in code once the view exists (`MainActivity.setupEmptyStateTranslation`).
+- **Release builds are now smoke-tested:** a new workflow, `Emulator smoke (release APK)`, builds the R8 release APK, installs it on an Android emulator, launches it, and fails unless `MainActivity` is the resumed activity with the main screen laid out. It runs on every push to `main`.
+
+No feature changes in this release.
+
 ## Concrete Tracker v2.1.3 — Release-key signing
 
 ### What Changed
