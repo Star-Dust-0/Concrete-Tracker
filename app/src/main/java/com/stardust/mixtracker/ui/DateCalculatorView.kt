@@ -1,6 +1,8 @@
 package com.stardust.mixtracker.ui
 
 import android.content.Context
+import android.os.Bundle
+import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
@@ -43,6 +45,11 @@ class DateCalculatorView @JvmOverloads constructor(
         DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())
 
     init {
+        // Set here rather than with android:nestedScrollingEnabled in XML: the framework applies
+        // that attribute from the View constructor, before NestedScrollView has created its child
+        // helper, which the SESL NestedScrollView dereferences -> NPE at inflation.
+        binding.nsvCalculator.isNestedScrollingEnabled = true
+
         binding.modeTabs.seslSetSubTabStyle()
         binding.modeTabs.addTab(binding.modeTabs.newTab().setText(R.string.calc_mode_date))
         binding.modeTabs.addTab(binding.modeTabs.newTab().setText(R.string.calc_mode_between))
@@ -154,8 +161,41 @@ class DateCalculatorView @JvmOverloads constructor(
     private fun dayCount(): Int =
         binding.etDays.text?.toString()?.toIntOrNull()?.coerceIn(0, MAX_DAYS) ?: 0
 
+    /** Keeps the mode, the dates and the typed day count across rotation and theme changes. */
+    override fun onSaveInstanceState(): Parcelable {
+        return Bundle().apply {
+            putParcelable(KEY_SUPER, super.onSaveInstanceState())
+            putInt(KEY_MODE, binding.modeTabs.selectedTabPosition)
+            putLong(KEY_REFERENCE, referenceDate.toEpochDay())
+            putLong(KEY_FROM, fromDate.toEpochDay())
+            putLong(KEY_TO, toDate.toEpochDay())
+            putString(KEY_DAYS, binding.etDays.text?.toString())
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is Bundle) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        super.onRestoreInstanceState(state.getParcelable(KEY_SUPER))
+        referenceDate = LocalDate.ofEpochDay(state.getLong(KEY_REFERENCE, referenceDate.toEpochDay()))
+        fromDate = LocalDate.ofEpochDay(state.getLong(KEY_FROM, fromDate.toEpochDay()))
+        toDate = LocalDate.ofEpochDay(state.getLong(KEY_TO, toDate.toEpochDay()))
+        binding.etDays.setText(state.getString(KEY_DAYS) ?: DEFAULT_DAYS.toString())
+        binding.modeTabs.getTabAt(state.getInt(KEY_MODE, 0))?.select()
+        render()
+    }
+
     private companion object {
         const val DEFAULT_DAYS = 28
         const val MAX_DAYS = 36_500
+        const val KEY_SUPER = "super"
+        const val KEY_MODE = "mode"
+        const val KEY_REFERENCE = "reference"
+        const val KEY_FROM = "from"
+        const val KEY_TO = "to"
+        const val KEY_DAYS = "days"
     }
 }

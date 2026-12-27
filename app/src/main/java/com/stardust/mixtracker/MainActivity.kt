@@ -29,6 +29,8 @@ import com.stardust.mixtracker.ui.about.AboutActivity
 import com.stardust.mixtracker.ui.settings.SettingsActivity
 import com.stardust.mixtracker.util.DateUtils
 import com.google.android.material.tabs.TabLayout
+import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
+import dev.oneuiproject.oneui.delegates.ViewYTranslator
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
 import dev.oneuiproject.oneui.recyclerview.ktx.hideSoftInputOnScroll
@@ -36,7 +38,7 @@ import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTranslator() {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
@@ -146,12 +148,9 @@ class MainActivity : AppCompatActivity() {
         // layout: the framework applies that attribute from the View constructor, before
         // NestedScrollView has created its nested-scrolling child helper, which crashes at inflation.
         binding.nsvEmptyState.isNestedScrollingEnabled = true
-        binding.toolbarLayout.appBarLayout.addOnOffsetChangedListener { appBarLayout, verticalOffset ->
-            if (binding.nsvEmptyState.isVisible) {
-                binding.emptyStateContainer.translationY =
-                    (verticalOffset + appBarLayout.totalScrollRange) * -0.5f
-            }
-        }
+        // The library's translator keeps the empty state centred while the header collapses, and
+        // it unregisters itself with the activity lifecycle instead of leaking an offset listener.
+        binding.emptyStateContainer.translateYWithAppBar(binding.toolbarLayout.appBarLayout, this)
     }
 
     private fun setupFab() {
@@ -191,11 +190,6 @@ class MainActivity : AppCompatActivity() {
             } else {
                 binding.emptyTitle.setText(R.string.empty_filtered_title)
                 binding.emptySubtitle.setText(R.string.empty_filtered_subtitle)
-            }
-            binding.emptyStateContainer.post {
-                val abl = binding.toolbarLayout.appBarLayout
-                binding.emptyStateContainer.translationY =
-                    (abl.y.toInt() + abl.totalScrollRange) * -0.5f
             }
         }
     }
