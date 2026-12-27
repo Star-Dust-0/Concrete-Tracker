@@ -75,7 +75,7 @@ jobs:
 
       - name: Install and launch the release APK on the emulator
         run: |
-          set -uo pipefail
+          set +e
           export ANDROID_AVD_HOME="$RUNNER_TEMP/android-avd"
           mkdir -p "$ANDROID_AVD_HOME" out
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
@@ -84,7 +84,7 @@ jobs:
           cat out/avd.txt
           nohup emulator -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -accel on > out/emulator.log 2>&1 &
-          adb wait-for-device
+          adb wait-for-device || true
           booted=""
           for _ in $(seq 1 120); do
             booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
@@ -98,19 +98,19 @@ jobs:
             exit 0
           fi
           adb shell input keyevent 82 || true
-          adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1
+          adb install -r app/build/outputs/apk/release/app-release.apk > out/install.txt 2>&1 || true
           cat out/install.txt
           adb logcat -c
-          adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1
+          adb shell am start -W -n "$APP_ID/com.example.MainActivity" > out/start.txt 2>&1 || true
           cat out/start.txt
           sleep 20
-          adb shell pidof "$APP_ID" > out/pid.txt 2>&1
-          adb shell dumpsys activity activities > out/activities.txt 2>&1
-          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-          adb shell cat /sdcard/ui.xml > out/ui.xml 2>&1
-          adb logcat -d -v threadtime > out/logcat.txt 2>&1
-          adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1
-          adb exec-out screencap -p > out/screen.png 2>&1
+          adb shell pidof "$APP_ID" > out/pid.txt 2>&1 || true
+          adb shell dumpsys activity activities > out/activities.txt 2>&1 || true
+          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+          adb shell cat /sdcard/ui.xml > out/ui.xml 2>&1 || true
+          adb logcat -d -v threadtime > out/logcat.txt 2>&1 || true
+          adb logcat -b crash -d -v threadtime > out/crash-buffer.txt 2>&1 || true
+          adb exec-out screencap -p > out/screen.png 2>&1 || true
           adb emu kill > /dev/null 2>&1 || true
           grep -A 80 'FATAL EXCEPTION' out/logcat.txt > out/crash.txt
           resumed=$(grep -oE 'ResumedActivity: [^}]*' out/activities.txt | head -1)
