@@ -4,32 +4,36 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class AppPreferences(context: Context) {
 
     val prefs: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
 
-    private val _enable56Day = MutableStateFlow(is56DayEnabled)
-    val enable56DayFlow: StateFlow<Boolean> = _enable56Day.asStateFlow()
-
-    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == KEY_ENABLE_56_DAY) {
-            _enable56Day.value = is56DayEnabled
+    /**
+     * Emits the 56-day setting and every committed change to it.
+     *
+     * The listener is registered while the flow is collected and unregistered in [awaitClose], so
+     * creating an [AppPreferences] no longer leaves a listener on the shared preferences forever.
+     */
+    val enable56DayFlow: Flow<Boolean> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_ENABLE_56_DAY) {
+                trySend(is56DayEnabled)
+            }
         }
-    }
-
-    init {
         prefs.registerOnSharedPreferenceChangeListener(listener)
-    }
+        trySend(is56DayEnabled)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
 
     var is56DayEnabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLE_56_DAY, false)
         set(value) {
             prefs.edit().putBoolean(KEY_ENABLE_56_DAY, value).apply()
-            _enable56Day.value = value
         }
 
     var areNotificationsEnabled: Boolean

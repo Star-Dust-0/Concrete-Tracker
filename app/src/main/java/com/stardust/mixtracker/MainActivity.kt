@@ -16,7 +16,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.stardust.mixtracker.data.ConcreteBatch
 import com.stardust.mixtracker.databinding.ActivityMainBinding
 import com.stardust.mixtracker.notification.NotificationHelper
@@ -43,6 +42,8 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
     private lateinit var adapter: ConcreteBatchAdapter
+    private var calculatorVisible = false
+    private var pendingHighlightBatchId: Long? = null
 
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -69,6 +70,20 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
         setupFab()
         observeUiState()
         requestNotificationPermissionIfNeeded()
+        handleHighlightIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The TODAY/UPCOMING filters are derived from the current date, so refresh it in case the
+        // app stayed open across midnight.
+        viewModel.refreshDate()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleHighlightIntent(intent)
     }
 
     private fun setupToolbar() {
@@ -92,9 +107,21 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
     }
 
     private fun showSection(calculator: Boolean) {
+        calculatorVisible = calculator
+        if (calculator && binding.toolbarLayout.isSearchMode) {
+            // The calculator has nothing to search, so leave search mode rather than leaving an
+            // empty search field over it.
+            binding.toolbarLayout.endSearchMode()
+        }
         binding.samplesContainer.isVisible = !calculator
         binding.dateCalculator.isVisible = calculator
         binding.fabAddBatch.isVisible = !calculator
+        invalidateOptionsMenu()
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.menu_search)?.isVisible = !calculatorVisible
+        return super.onPrepareOptionsMenu(menu)
     }
 
     private fun setupFilterTabs() {
@@ -131,15 +158,9 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
             adapter = this@MainActivity.adapter
             enableCoreSeslFeatures(fastScrollerEnabled = false)
             hideSoftInputOnScroll()
-            addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (dy > 8 && binding.fabAddBatch.isShown) {
-                        binding.fabAddBatch.hide()
-                    } else if (dy < -8 && !binding.fabAddBatch.isShown) {
-                        binding.fabAddBatch.show()
-                    }
-                }
-            })
+            // The library FAB hides itself while the list scrolls down and comes back on scroll
+            // up, so the activity no longer keeps its own offset listener.
+            binding.fabAddBatch.hideOnScroll(this)
         }
     }
 
@@ -191,7 +212,37 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
                 binding.emptyTitle.setText(R.string.empty_filtered_title)
                 binding.emptySubtitle.setText(R.string.empty_filtered_subtitle)
             }
+            // A list with nothing to scroll cannot bring the FAB back on its own.
+            if (!calculatorVisible) {
+                binding.fabAddBatch.show()
+            }
         }
+        openPendingBatch()
+    }
+
+    private fun handleHighlightIntent(intent: Intent?) {
+        val source = intent ?: return
+        val batchId = source.getLongExtra(EXTRA_HIGHLIGHT_BATCH_ID, 0L)
+        if (batchId == 0L) return
+        source.removeExtra(EXTRA_HIGHLIGHT_BATCH_ID)
+        binding.sectionTabs.getTabAt(0)?.select()
+        binding.filterTabs.getTabAt(0)?.select()
+        if (binding.toolbarLayout.isSearchMode) {
+            binding.toolbarLayout.endSearchMode()
+        }
+        viewModel.setFilter(BatchFilter.ALL)
+        viewModel.setSearchQuery("")
+        pendingHighlightBatchId = batchId
+        openPendingBatch()
+    }
+
+    private fun openPendingBatch() {
+        val batchId = pendingHighlightBatchId ?: return
+        val index = adapter.currentList.indexOfFirst { it.id == batchId }
+        if (index < 0) return
+        pendingHighlightBatchId = null
+        binding.batchesRecycler.scrollToPosition(index)
+        openAddEditSheet(adapter.currentList[index])
     }
 
     private fun openAddEditSheet(batch: ConcreteBatch?) {

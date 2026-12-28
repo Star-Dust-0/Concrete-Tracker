@@ -123,7 +123,7 @@
 
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <dev.oneuiproject.oneui.widget.ScrollAwareFloatingActionButton
         android:id="@+id/fab_add_batch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

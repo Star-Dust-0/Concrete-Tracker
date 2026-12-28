@@ -121,6 +121,7 @@
     <string name="update_downloading">جاري تحميل التحديث (%1$d%%)…</string>
     <string name="update_starting_download">جاري بدء التحميل…</string>
     <string name="update_available_note">يتوفر إصدار جديد %1$s</string>
+    <string name="update_install_permission">اسمح بتثبيت التطبيقات غير المعروفة لإكمال التحديث</string>
     <string name="update_download_failed">تعذّر التحميل المباشر، جاري فتح صفحة الإصدارات…</string>
     <string name="update_open_browser">فتح صفحة الإصدارات</string>
     <string name="update_release_notes_title">الجديد في الإصدار %1$s</string>

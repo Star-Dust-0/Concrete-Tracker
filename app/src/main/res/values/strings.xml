@@ -121,6 +121,7 @@
     <string name="update_downloading">Downloading update (%1$d%%)…</string>
     <string name="update_starting_download">Starting download…</string>
     <string name="update_available_note">New version %1$s is available</string>
+    <string name="update_install_permission">Allow installing unknown apps to finish the update</string>
     <string name="update_download_failed">Download failed. Opening GitHub releases…</string>
     <string name="update_open_browser">Open releases page</string>
     <string name="update_release_notes_title">What\'s new in %1$s</string>

@@ -224,6 +224,117 @@ def slowmo():
     print("== slow motion done", flush=True)
 
 
+def node_attr(res_id, attr):
+    xml = dump()
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    for node in root.iter("node"):
+        if node.get("resource-id", "").endswith(":id/" + res_id):
+            return node.get(attr)
+    return None
+
+
+def node_text(res_id):
+    return node_attr(res_id, "text")
+
+
+def set_locale(tag):
+    """Switch the emulator locale (the framework has to restart) so the Arabic RTL pass is real
+    rather than a text swap."""
+    adb("root")
+    time.sleep(1.5)
+    adb("shell", "setprop", "persist.sys.locale", tag)
+    adb("shell", "setprop", "ctl.restart", "zygote")
+    time.sleep(25)
+    adb("shell", "wm", "dismiss-keyguard")
+    time.sleep(1.0)
+
+
+def check_pinned_header(theme):
+    """The drag handle, the title and the Cancel/Save bar must not move when the form scrolls."""
+    launch()
+    if not tap("fab_add_batch", wait=3.0):
+        return
+    if node_bounds(dump(), "btn_save") is None:
+        print("[pinned] sheet did not open", flush=True)
+        return
+    before_title = node_bounds(dump(), "tv_sheet_title")
+    before_save = node_bounds(dump(), "btn_save")
+    adb("shell", "input", "swipe", "540", "1900", "540", "900", "400")
+    time.sleep(1.2)
+    shot(f"sheet_{theme}_scrolled")
+    after_title = node_bounds(dump(), "tv_sheet_title")
+    after_save = node_bounds(dump(), "btn_save")
+    print(f"[pinned] title {before_title} -> {after_title}", flush=True)
+    print(f"[pinned] save  {before_save} -> {after_save}", flush=True)
+    print(f"[pinned] PASS={before_title == after_title and before_save == after_save}", flush=True)
+    tap("btn_cancel", wait=1.5)
+
+
+def check_search_and_tabs(theme):
+    """Search mode has to end when the calculator tab is selected, and the FAB has to come back."""
+    launch()
+    if not tap("menu_search", wait=1.5):
+        print("[search] search action not found", flush=True)
+        return
+    shot(f"search_{theme}")
+    if not tap_text("Date calculator", wait=2.0):
+        print("[search] calculator tab not reachable from search mode", flush=True)
+        return
+    shot(f"calculator_{theme}_from_search")
+    print(f"[search] search action hidden on calculator: "
+          f"{node_bounds(dump(), 'menu_search') is None}", flush=True)
+    tap_text("Samples", wait=1.5)
+    print(f"[search] fab visible on samples: "
+          f"{node_bounds(dump(), 'fab_add_batch') is not None}", flush=True)
+
+
+def check_rotation(theme):
+    """Rotating with the sheet open must keep the chosen date and still save."""
+    launch()
+    if not tap("fab_add_batch", wait=3.0):
+        return
+    if node_bounds(dump(), "btn_pick_date") is None:
+        print("[rotate] sheet did not open", flush=True)
+        return
+    tap("btn_quick_today", wait=1.2)
+    before = node_text("btn_pick_date")
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    adb("shell", "settings", "put", "system", "user_rotation", "1")
+    time.sleep(3.0)
+    shot(f"sheet_{theme}_rotated")
+    after = node_text("btn_pick_date")
+    print(f"[rotate] date before={before!r} after={after!r} "
+          f"preserved={bool(before) and before == after}", flush=True)
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    time.sleep(2.5)
+    if node_bounds(dump(), "btn_save") is not None:
+        tap("btn_save", wait=2.5)
+        print(f"[rotate] saved and closed: {node_bounds(dump(), 'btn_save') is None}", flush=True)
+    else:
+        print("[rotate] sheet gone after rotation", flush=True)
+
+
+def capture_rtl():
+    """Arabic RTL pass: the sheet layout has to mirror, not just translate."""
+    set_locale("ar-EG")
+    set_night("yes")
+    launch()
+    shot("main_ar")
+    if tap("fab_add_batch", wait=3.0) and node_bounds(dump(), "btn_save") is not None:
+        shot("sheet_ar")
+        tap("btn_quick_today", wait=1.2)
+        shot("sheet_ar_today")
+        tap("btn_cancel", wait=1.8)
+        print(f"[rtl] sheet closed: {node_bounds(dump(), 'btn_cancel') is None}", flush=True)
+    else:
+        print("[rtl] sheet did not open", flush=True)
+    set_locale("en-US")
+    set_night("no")
+
+
 def main():
     print("== shots: dark", flush=True)
     set_night("yes")
@@ -231,6 +342,15 @@ def main():
     print("== shots: light", flush=True)
     set_night("no")
     capture("light")
+    for name, check in (("pinned", check_pinned_header),
+                        ("search", check_search_and_tabs),
+                        ("rotate", check_rotation)):
+        try:
+            check("light")
+        except Exception as exc:  # a check must never take the build down
+            print(f"check {name} failed: {exc}", flush=True)
+    print("== shots: arabic", flush=True)
+    capture_rtl()
     print("== shots done", flush=True)
     slowmo()
 

@@ -37,6 +37,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _searchQuery = MutableStateFlow("")
     private val _filter = MutableStateFlow(BatchFilter.ALL)
+    // Part of the combine so a date change re-evaluates the TODAY/UPCOMING filters even when no
+    // other upstream flow emits (the app sitting open across midnight).
+    private val _currentDate = MutableStateFlow(LocalDate.now())
 
     init {
         val dao = AppDatabase.getDatabase(application).concreteBatchDao()
@@ -47,9 +50,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.allBatches,
         preferences.enable56DayFlow,
         _filter,
-        _searchQuery
-    ) { allBatches, enable56, filter, query ->
-        val today = LocalDate.now()
+        _searchQuery,
+        _currentDate
+    ) { allBatches, enable56, filter, query, today ->
         val stages = if (enable56) listOf(7L, 28L, 56L) else listOf(7L, 28L)
 
         val dueSoonCount = allBatches.count { batch ->
@@ -97,6 +100,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = MainUiState(enable56Day = preferences.is56DayEnabled)
     )
+
+    fun refreshDate() {
+        val today = LocalDate.now()
+        if (_currentDate.value != today) {
+            _currentDate.value = today
+        }
+    }
 
     fun setFilter(filter: BatchFilter) {
         _filter.value = filter

@@ -26,7 +26,8 @@ class ConcreteBatchAdapter(
         set(value) {
             if (field != value) {
                 field = value
-                notifyDataSetChanged()
+                // Rebind the visible rows instead of throwing the whole list away.
+                notifyItemRangeChanged(0, itemCount)
             }
         }
 

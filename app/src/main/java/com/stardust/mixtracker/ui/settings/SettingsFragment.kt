@@ -2,6 +2,7 @@ package com.stardust.mixtracker.ui.settings
 
 import android.Manifest
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -30,6 +31,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var appPrefs: AppPreferences
     private var notifTimePref: Preference? = null
 
+    // PreferenceFragmentCompat commits the new value after the change listener returns, so
+    // rescheduling from that listener read stale preferences. React to committed changes instead.
+    private val preferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            when (key) {
+                AppPreferences.KEY_ENABLE_56_DAY,
+                AppPreferences.KEY_NOTIFICATIONS_ENABLED,
+                AppPreferences.KEY_NOTIFY_DAY_BEFORE,
+                AppPreferences.KEY_NOTIFY_SAME_DAY -> rescheduleNotifications()
+            }
+        }
+
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -48,11 +61,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.preferences, rootKey)
         appPrefs = AppPreferences(requireContext())
 
-        findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ENABLE_56_DAY)?.setOnPreferenceChangeListener { _, _ ->
-            rescheduleNotifications()
-            true
-        }
-
         findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_NOTIFICATIONS_ENABLED)?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as? Boolean ?: false
             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -60,17 +68,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
             ) {
                 requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            rescheduleNotifications()
-            true
-        }
-
-        findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_NOTIFY_DAY_BEFORE)?.setOnPreferenceChangeListener { _, _ ->
-            rescheduleNotifications()
-            true
-        }
-
-        findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_NOTIFY_SAME_DAY)?.setOnPreferenceChangeListener { _, _ ->
-            rescheduleNotifications()
             true
         }
 
@@ -104,6 +101,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
             startActivity(Intent(requireContext(), AboutActivity::class.java))
             true
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        preferenceManager.sharedPreferences
+            ?.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
+    }
+
+    override fun onStop() {
+        preferenceManager.sharedPreferences
+            ?.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
+        super.onStop()
     }
 
     private fun openTimePicker() {

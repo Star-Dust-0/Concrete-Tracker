@@ -2,7 +2,9 @@ package com.stardust.mixtracker.ui.about
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
@@ -16,11 +18,14 @@ import dev.oneuiproject.oneui.dialog.ProgressDialog
 import dev.oneuiproject.oneui.layout.AppInfoLayout.Status
 import dev.oneuiproject.oneui.widget.SemToast
 import kotlinx.coroutines.launch
+import java.io.File
 
 class AboutActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAboutBinding
     private var latestRelease: ReleaseInfo? = null
+    private var progressDialog: ProgressDialog? = null
+    private var pendingApk: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,26 +103,36 @@ class AboutActivity : AppCompatActivity() {
     }
 
     private fun startApkDownload(release: ReleaseInfo) {
-        val progressDialog = ProgressDialog(this).apply {
+        if (progressDialog != null) return
+
+        val dialog = ProgressDialog(this).apply {
             setCancelable(false)
             setProgressStyle(ProgressDialog.ProgressStyle.HORIZONTAL)
             setMessage(getString(R.string.update_starting_download))
             max = 100
             show()
         }
+        progressDialog = dialog
 
         lifecycleScope.launch {
             val downloadResult = AppUpdateManager.downloadApk(
                 context = this@AboutActivity,
                 release = release,
                 onProgress = { percent ->
-                    progressDialog.progress = percent
-                    progressDialog.setMessage(getString(R.string.update_downloading, percent))
+                    if (!isFinishing && !isDestroyed) {
+                        dialog.progress = percent
+                        dialog.setMessage(getString(R.string.update_downloading, percent))
+                    }
                 }
             )
-            progressDialog.dismiss()
+            dismissProgressDialog()
 
             downloadResult.onSuccess { apkFile ->
+                if (!canInstallPackages()) {
+                    pendingApk = apkFile
+                    requestInstallPermission()
+                    return@onSuccess
+                }
                 try {
                     AppUpdateManager.launchApkInstaller(this@AboutActivity, apkFile)
                 } catch (_: Exception) {
@@ -136,6 +151,59 @@ class AboutActivity : AppCompatActivity() {
                 ).show()
                 openUrl(release.htmlUrl)
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back from the "install unknown apps" screen: continue with the file that is
+        // already downloaded instead of making the user start over.
+        val apkFile = pendingApk ?: return
+        if (!canInstallPackages()) return
+        pendingApk = null
+        try {
+            AppUpdateManager.launchApkInstaller(this, apkFile)
+        } catch (_: Exception) {
+            SemToast.makeText(
+                this,
+                R.string.update_download_failed,
+                SemToast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    override fun onDestroy() {
+        progressDialog?.dismiss()
+        progressDialog = null
+        super.onDestroy()
+    }
+
+    private fun dismissProgressDialog() {
+        if (!isFinishing && !isDestroyed) {
+            progressDialog?.dismiss()
+        }
+        progressDialog = null
+    }
+
+    private fun canInstallPackages(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            packageManager.canRequestPackageInstalls()
+
+    private fun requestInstallPermission() {
+        SemToast.makeText(
+            this,
+            R.string.update_install_permission,
+            SemToast.LENGTH_LONG
+        ).show()
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    "package:$packageName".toUri()
+                )
+            )
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))
         }
     }
 
