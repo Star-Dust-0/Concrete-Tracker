@@ -1,3 +1,22 @@
+## MixTracker v2.2.1 - One UI 8 sheet, fixed rough edges
+
+### The add / edit sheet, rebuilt on the One UI 8 library
+- **The sheet is the library's own now.** It extends the One UI design library's `SemBottomSheetDialogFragment` and uses its layout pieces: the drag handle, the sheet title style, the header divider, the transparent `Cancel | Save` bar, the library's text field and spinner styles, and its enter/exit motion. The hand-written animation and the custom sheet theme are gone.
+- **The form scrolls inside the sheet** while the title and the two actions stay where they are.
+- **The chosen pouring date survives rotation**, and the sheet still saves afterwards.
+
+### Date calculator and empty state
+- **Swiping up inside the Date calculator** collapses the header the same way the samples list does, and the form keeps what you typed when the screen is recreated.
+- **The empty state is text only**, with no launcher icon, and it stays centred while the header expands and collapses.
+
+### Fixed
+- **Notification settings now reschedule with the value you just picked.** The reminder rebuild ran before the new switch value was saved, so it worked from the old one.
+- **Tapping a crushing reminder opens that mix.** The notification already carried the mix id; the app now reads it, switches to the samples list, clears the filter and opens the sheet.
+- **Search mode ends when you move to the Date calculator**, and the search action disappears from the toolbar; coming back to the samples list brings the + button back.
+- **The Today / Upcoming filters no longer go stale** if the app stays open past midnight.
+- **The update download dialog can't leak its window**, and the app asks for the install permission when it is missing instead of failing silently.
+- **Turning the 56-day schedule on refreshes the rows**, not the whole list.
+
 ## MixTracker v2.2.0 - new name, new package
 
 ### Changed
