@@ -33,6 +33,8 @@
     <color name="chip_text">#010102</color>
     <color name="chip_bg_selected">#0381FE</color>
     <color name="chip_text_selected">#FFFFFF</color>
-    <color name="oneui_sheet_surface">#FFFFFF</color>
+    <!-- The sheet surface is pinned, not taken from the library theme: SESL surfaces move with
+         the device theme and the approved screenshots measured #FCFCFF here. -->
+    <color name="oneui_sheet_surface">#FCFCFF</color>
     <!-- One UI text-field underline, measured from the Samsung reference dialog -->
 </resources>

@@ -1,3 +1,10 @@
+## MixTracker v2.2.2 - the sheet surface is fixed
+
+### Fixed
+- **The add / edit sheet has one solid colour on every device.** The sheet surface is pinned to the values measured from the approved screenshots: `#252528` in dark mode and `#FCFCFF` in light mode. It no longer comes from the device's One UI theme colours, and nothing translucent shows through it, so the sheet looks the same on any phone.
+
+No other changes: the sheet structure, the form and the enter / exit animation are exactly as in 2.2.1.
+
 ## MixTracker v2.2.1 - One UI 8 sheet, fixed rough edges
 
 ### The add / edit sheet, rebuilt on the One UI 8 library

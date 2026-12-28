@@ -1,8 +1,10 @@
 package com.stardust.mixtracker.ui
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.picker.app.SeslDatePickerDialog
@@ -172,6 +174,16 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment(R.layout.sheet_add_
         val today = LocalDate.now()
         binding.btnQuickToday.isSelected = selectedDate == today
         binding.btnQuickYesterday.isSelected = selectedDate == today.minusDays(1)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Pin the sheet surface to one solid colour. The library draws it from SESL theme colours
+        // (and lets the window blur through), which shifts with the device theme; the approved
+        // screenshots measured #252528 in dark and #FCFCFF in light, and those are now fixed.
+        val surface = ContextCompat.getColor(requireContext(), R.color.oneui_sheet_surface)
+        dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.backgroundTintList = ColorStateList.valueOf(surface)
     }
 
     override fun onDestroyView() {

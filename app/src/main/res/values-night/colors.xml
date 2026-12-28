@@ -33,6 +33,7 @@
     <color name="chip_text">#FAFAFA</color>
     <color name="chip_bg_selected">#3E91FF</color>
     <color name="chip_text_selected">#FFFFFF</color>
-    <color name="oneui_sheet_surface">#2B2B2F</color>
+    <!-- Pinned to the measured, approved sheet surface (#252528). -->
+    <color name="oneui_sheet_surface">#252528</color>
     <!-- One UI text-field underline, measured from the Samsung reference dialog -->
 </resources>
