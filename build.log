@@ -4,71 +4,71 @@ Calculating task graph as no cached configuration is available for tasks: assemb
 > Task :app:preBuild UP-TO-DATE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:preReleaseBuild UP-TO-DATE
-> Task :app:generateReleaseResources FROM-CACHE
-> Task :app:dataBindingMergeDependencyArtifactsRelease
+> Task :app:generateReleaseResources
 > Task :app:mergeReleaseJniLibFolders
-> Task :app:checkReleaseDuplicateClasses
-> Task :app:packageReleaseResources FROM-CACHE
+> Task :app:dataBindingMergeDependencyArtifactsRelease
 > Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:processReleaseNavigationResources
+> Task :app:generateReleaseBuildConfig
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
 
-> Task :app:generateReleaseBuildConfig
-> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:processReleaseNavigationResources
-> Task :app:mergeReleaseResources FROM-CACHE
-> Task :app:javaPreCompileRelease FROM-CACHE
-> Task :app:mapReleaseSourceSetPaths
-> Task :app:compileReleaseNavigationResources FROM-CACHE
-> Task :app:createReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksRelease
+> Task :app:javaPreCompileRelease
 > Task :app:mergeReleaseArtProfile
+> Task :app:mapReleaseSourceSetPaths
 > Task :app:checkReleaseAarMetadata
-> Task :app:mergeReleaseStartupProfile
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:compileReleaseNavigationResources
+> Task :app:extractDeepLinksRelease
 > Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
 > Task :app:mergeReleaseAssets
-> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:packageReleaseResources
+> Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
-> Task :app:validateSigningRelease
-> Task :app:writeReleaseAppMetadata
-> Task :app:writeReleaseSigningConfigVersions
-> Task :app:parseReleaseLocalResources FROM-CACHE
-> Task :app:collectReleaseDependencies
-> Task :app:generateReleaseRFile FROM-CACHE
 
 > Task :app:processReleaseMainManifest
 [sesl.androidx.picker:picker-app:1.0.6+1.0.6-sesl8+rev0] /home/runner/.gradle/caches/9.9.3/transforms/a7dc1e7d13609c4d60d12c34cb392f4d/transformed/picker-app-1.0.6+1.0.6-sesl8+rev0/AndroidManifest.xml Warning:
 	Namespace 'androidx.picker' is used in multiple modules and/or libraries: sesl.androidx.picker:picker-app:1.0.6+1.0.6-sesl8+rev0, sesl.androidx.picker:picker-color:1.0.2+1.0.3-sesl8+rev0, sesl.androidx.picker:picker-basic:1.0.7+1.0.7-sesl8+rev2. Please ensure that all modules and libraries have a unique namespace. For more information, See https://developer.android.com/studio/build/configure-app-module#set-namespace
 
-> Task :app:dataBindingGenBaseClassesRelease FROM-CACHE
+> Task :app:collectReleaseDependencies
 > Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
 > Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:processReleaseManifestForPackage
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:parseReleaseLocalResources
+> Task :app:generateReleaseRFile
+> Task :app:mergeReleaseResources
+> Task :app:dataBindingGenBaseClassesRelease
 > Task :app:processReleaseResources
 > Task :app:kspReleaseKotlin
 
 > Task :app:compileReleaseKotlin
-w: file:///home/runner/work/MixTracker/MixTracker/app/src/main/java/com/example/data/AppDatabase.kt:22:19 'fun fallbackToDestructiveMigration(): RoomDatabase.Builder<AppDatabase>' is deprecated. Replace by overloaded version with parameter to indicate if all tables should be dropped or not.
+w: file:///home/runner/work/MixTracker/MixTracker/app/src/main/java/com/stardust/mixtracker/data/AppDatabase.kt:22:19 'fun fallbackToDestructiveMigration(): RoomDatabase.Builder<AppDatabase>' is deprecated. Replace by overloaded version with parameter to indicate if all tables should be dropped or not.
 
 > Task :app:processReleaseJavaRes
 > Task :app:mergeReleaseJavaResource
 > Task :app:compileReleaseJavaWithJavac
 > Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:expandReleaseArtProfileWildcards
 > Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
 > Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
-> Task :app:minifyReleaseWithR8
 > Task :app:compileReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryRelease
 > Task :app:optimizeReleaseResources
 > Task :app:packageRelease
 > Task :app:assembleRelease
 > Task :app:createReleaseApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798405801838.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798532956448.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/MixTracker/MixTracker/build/reports/problems/problems-report.html
 
@@ -78,6 +78,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 33s
-52 actionable tasks: 42 executed, 10 from cache
+BUILD SUCCESSFUL in 3m 59s
+52 actionable tasks: 52 executed
 Configuration cache entry stored.

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.stardust.mixtracker/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.stardust.mixtracker/.MainActivity
+TotalTime: 3415
+WaitTime: 3526
+Complete

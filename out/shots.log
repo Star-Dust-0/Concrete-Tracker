@@ -1,0 +1,59 @@
+== shots: dark
+shot out/shots/main_dark.png 104493
+shot out/shots/sheet_dark.png 139071
+shot out/shots/sheet_dark_yesterday.png 139241
+shot out/shots/sheet_dark_today.png 139071
+[dark] fab=(948, 2200) cancel=(282, 2221)
+[dark] Cancel closes the sheet: True
+video out/shots/sheet_open_dark.mp4 185774
+[dark] sheet reopened for the close recording: True
+video out/shots/sheet_close_dark.mp4 148172
+[dark] sheet closed after the close recording: True
+shot out/shots/calculator_dark.png 119960
+shot out/shots/calculator_dark_preset7.png 118064
+shot out/shots/calculator_dark_between.png 113855
+shot out/shots/about_dark.png 56255
+shot out/shots/launcher_dark.png 785228
+shot out/shots/appdrawer_dark.png 313696
+shot out/shots/appinfo_dark.png 21032
+== shots: light
+shot out/shots/main_light.png 104497
+shot out/shots/sheet_light.png 140501
+shot out/shots/sheet_light_yesterday.png 140464
+shot out/shots/sheet_light_today.png 140501
+[light] fab=(948, 2200) cancel=(282, 2221)
+[light] Cancel closes the sheet: True
+video out/shots/sheet_open_light.mp4 235324
+[light] sheet reopened for the close recording: True
+video out/shots/sheet_close_light.mp4 134304
+[light] sheet closed after the close recording: True
+shot out/shots/calculator_light.png 108703
+!! chip_7 not found on screen
+shot out/shots/calculator_light_preset7.png 108703
+shot out/shots/calculator_light_between.png 108703
+shot out/shots/about_light.png 54424
+shot out/shots/launcher_light.png 1393721
+shot out/shots/appdrawer_light.png 314981
+shot out/shots/appinfo_light.png 160509
+shot out/shots/sheet_light_scrolled.png 140501
+[pinned] title [26, 534, 1054, 631] -> [26, 534, 1054, 631]
+[pinned] save  [541, 2148, 1054, 2295] -> [541, 2148, 1054, 2295]
+[pinned] PASS=True
+shot out/shots/search_light.png 78022
+shot out/shots/calculator_light_from_search.png 103663
+[search] search action hidden on calculator: True
+[search] fab visible on samples: True
+shot out/shots/sheet_light_rotated.png 95112
+[rotate] date before='' after='' preserved=False
+[rotate] saved and closed: False
+== shots: arabic
+shot out/shots/main_ar.png 104294
+shot out/shots/sheet_ar.png 130261
+shot out/shots/sheet_ar_today.png 130261
+[rtl] sheet closed: True
+== shots done
+video out/shots/slow_open_dark.mp4 252127
+[slowmo] sheet open: True
+video out/shots/slow_close_dark.mp4 311690
+[slowmo] sheet closed: True
+== slow motion done
