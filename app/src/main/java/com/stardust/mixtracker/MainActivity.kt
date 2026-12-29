@@ -62,6 +62,10 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        calculatorVisible = savedInstanceState?.getBoolean(STATE_CALCULATOR_VISIBLE, false) ?: false
+        pendingHighlightBatchId = savedInstanceState?.getLong(STATE_PENDING_HIGHLIGHT_ID, 0L)
+            ?.takeIf { it != 0L }
+
         setupToolbar()
         setupSectionTabs()
         setupFilterTabs()
@@ -71,6 +75,12 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
         observeUiState()
         requestNotificationPermissionIfNeeded()
         handleHighlightIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CALCULATOR_VISIBLE, calculatorVisible)
+        pendingHighlightBatchId?.let { outState.putLong(STATE_PENDING_HIGHLIGHT_ID, it) }
     }
 
     override fun onResume() {
@@ -104,6 +114,10 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
+        if (calculatorVisible) {
+            tabLayout.getTabAt(1)?.select()
+            showSection(true)
+        }
     }
 
     private fun showSection(calculator: Boolean) {
@@ -135,6 +149,11 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
         )
         tabs.forEach { (filter, labelRes) ->
             tabLayout.addTab(tabLayout.newTab().setText(labelRes).setTag(filter))
+        }
+        val activeFilterIndex = tabs.indexOfFirst { it.first == viewModel.uiState.value.filter }
+            .coerceAtLeast(0)
+        if (activeFilterIndex > 0) {
+            tabLayout.getTabAt(activeFilterIndex)?.select()
         }
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
@@ -192,6 +211,7 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
 
     private fun renderState(state: MainUiState) {
         adapter.show56Day = state.enable56Day
+        adapter.currentDate = state.currentDate
         adapter.submitList(state.batches)
 
         val subtitle = when {
@@ -318,7 +338,9 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
                         binding.fabAddBatch.hide()
                     } else {
                         viewModel.setSearchQuery("")
-                        binding.fabAddBatch.show()
+                        if (!calculatorVisible) {
+                            binding.fabAddBatch.show()
+                        }
                     }
                 }
             }
@@ -359,5 +381,7 @@ class MainActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTransla
 
     companion object {
         const val EXTRA_HIGHLIGHT_BATCH_ID = "extra_highlight_batch_id"
+        private const val STATE_CALCULATOR_VISIBLE = "state_calculator_visible"
+        private const val STATE_PENDING_HIGHLIGHT_ID = "state_pending_highlight_id"
     }
 }

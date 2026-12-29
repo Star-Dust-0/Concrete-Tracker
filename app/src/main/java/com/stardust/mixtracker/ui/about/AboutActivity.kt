@@ -17,6 +17,7 @@ import com.stardust.mixtracker.update.UpdateCheckResult
 import dev.oneuiproject.oneui.dialog.ProgressDialog
 import dev.oneuiproject.oneui.layout.AppInfoLayout.Status
 import dev.oneuiproject.oneui.widget.SemToast
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -26,6 +27,7 @@ class AboutActivity : AppCompatActivity() {
     private var latestRelease: ReleaseInfo? = null
     private var progressDialog: ProgressDialog? = null
     private var pendingApk: File? = null
+    private var checkUpdateJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,9 +58,12 @@ class AboutActivity : AppCompatActivity() {
     }
 
     private fun checkForUpdates() {
+        checkUpdateJob?.cancel()
         binding.appInfoLayout.updateStatus = Status.Loading
-        lifecycleScope.launch {
-            when (val result = AppUpdateManager.checkForUpdate(this@AboutActivity)) {
+        checkUpdateJob = lifecycleScope.launch {
+            val result = AppUpdateManager.checkForUpdate(this@AboutActivity)
+            if (isFinishing || isDestroyed) return@launch
+            when (result) {
                 is UpdateCheckResult.UpdateAvailable -> {
                     latestRelease = result.release
                     binding.appInfoLayout.updateStatus = Status.UpdateAvailable
@@ -126,6 +131,7 @@ class AboutActivity : AppCompatActivity() {
                 }
             )
             dismissProgressDialog()
+            if (isFinishing || isDestroyed) return@launch
 
             downloadResult.onSuccess { apkFile ->
                 if (!canInstallPackages()) {

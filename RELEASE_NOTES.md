@@ -1,3 +1,17 @@
+## MixTracker v2.2.3 - authentic One UI 8 colours & stability polish
+
+### One UI 8 Design
+- **Authentic One UI 8 bottom sheet colours.** Removed the forced `backgroundTintList` override on the Add / Edit Concrete Mix sheet so `SemBottomSheetDialogFragment` renders the native One UI 8 surface, blur, and theme colours cleanly on every Samsung and Android device.
+- **Unified One UI 8 tokens across the app.** Aligned the app theme, sheet dividers (`?seslDialogDivderColor`), form inputs, quick-date chips (with native ripple feedback), spinners, and status colours directly with `tribalfs/oneui-design` (`oui_des_*` and `sesl_*`) tokens.
+- **Improved card action touch targets.** Enlarged share, edit, and delete buttons on batch cards to `44dp`.
+
+### Stability & Functionality
+- **Preserved tab & filter state.** Active section tab (`Samples` / `Date calculator`), filter tab, and pending notification highlight survive activity recreation.
+- **Fixed FAB visibility on Date Calculator.** Exiting search mode when switching to the Date Calculator no longer shows the `+` button over the calculator.
+- **Midnight status badge refresh.** Batch cards now rebind automatically when the date rolls over past midnight so `Today!`, `Tomorrow`, and countdown pills stay accurate.
+- **Reliable notification rescheduling.** Rescheduling after settings changes now runs on the application scope so navigating back immediately cannot cancel it; `BootReceiver` is also hardened with `SupervisorJob` and exception handling.
+- **Safer in-app updates.** Prevented overlapping update checks in `AboutActivity`, guarded post-download UI against destroyed activity state, and added cancellation checks with partial APK cleanup in `AppUpdateManager`.
+
 ## MixTracker v2.2.2 - the sheet surface is fixed
 
 ### Fixed

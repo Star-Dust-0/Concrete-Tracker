@@ -26,8 +26,19 @@ class ConcreteBatchAdapter(
         set(value) {
             if (field != value) {
                 field = value
-                // Rebind the visible rows instead of throwing the whole list away.
-                notifyItemRangeChanged(0, itemCount)
+                if (itemCount > 0) {
+                    notifyItemRangeChanged(0, itemCount)
+                }
+            }
+        }
+
+    var currentDate: LocalDate = LocalDate.now()
+        set(value) {
+            if (field != value) {
+                field = value
+                if (itemCount > 0) {
+                    notifyItemRangeChanged(0, itemCount)
+                }
             }
         }
 
@@ -41,17 +52,16 @@ class ConcreteBatchAdapter(
     }
 
     override fun onBindViewHolder(holder: BatchViewHolder, position: Int) {
-        holder.bind(getItem(position), show56Day)
+        holder.bind(getItem(position), show56Day, currentDate)
     }
 
     inner class BatchViewHolder(
         private val binding: ItemConcreteBatchBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(batch: ConcreteBatch, enable56: Boolean) {
+        fun bind(batch: ConcreteBatch, enable56: Boolean, today: LocalDate) {
             val ctx = binding.root.context
             val pourDate = LocalDate.ofEpochDay(batch.castingDateEpochDay)
-            val today = LocalDate.now()
 
             val mixTitle = batch.elementName.ifBlank {
                 batch.projectName.ifBlank { ctx.getString(R.string.unnamed_batch) }

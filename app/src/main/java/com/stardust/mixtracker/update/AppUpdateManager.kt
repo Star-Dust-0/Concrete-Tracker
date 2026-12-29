@@ -6,7 +6,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.core.content.FileProvider
 import com.stardust.mixtracker.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -135,28 +137,39 @@ object AppUpdateManager {
                 updatesDir.listFiles()?.forEach { it.delete() }
                 val targetFile = File(updatesDir, release.apkFileName ?: "MixTracker-${release.tagName}.apk")
 
-                body.byteStream().use { input ->
-                    FileOutputStream(targetFile).use { output ->
-                        val buffer = ByteArray(8192)
-                        var downloaded = 0L
-                        var read: Int
-                        var lastPercent = -1
-                        while (input.read(buffer).also { read = it } != -1) {
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            if (totalBytes > 0) {
-                                val percent = ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
-                                if (percent != lastPercent) {
-                                    lastPercent = percent
-                                    withContext(Dispatchers.Main) { onProgress(percent) }
+                try {
+                    body.byteStream().use { input ->
+                        FileOutputStream(targetFile).use { output ->
+                            val buffer = ByteArray(8192)
+                            var downloaded = 0L
+                            var read: Int
+                            var lastPercent = -1
+                            while (input.read(buffer).also { read = it } != -1) {
+                                ensureActive()
+                                output.write(buffer, 0, read)
+                                downloaded += read
+                                if (totalBytes > 0) {
+                                    val percent = ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent
+                                        withContext(Dispatchers.Main) { onProgress(percent) }
+                                    }
                                 }
                             }
+                            output.flush()
                         }
-                        output.flush()
                     }
+                    Result.success(targetFile)
+                } catch (e: CancellationException) {
+                    targetFile.delete()
+                    throw e
+                } catch (e: Exception) {
+                    targetFile.delete()
+                    Result.failure(e)
                 }
-                Result.success(targetFile)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
