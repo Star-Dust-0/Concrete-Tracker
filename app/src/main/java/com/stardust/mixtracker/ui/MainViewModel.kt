@@ -27,7 +27,8 @@ data class MainUiState(
     val dueSoonCount: Int = 0,
     val enable56Day: Boolean = false,
     val filter: BatchFilter = BatchFilter.ALL,
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val currentDate: LocalDate = LocalDate.now()
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -93,7 +94,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dueSoonCount = dueSoonCount,
             enable56Day = enable56,
             filter = filter,
-            searchQuery = query
+            searchQuery = query,
+            currentDate = today
         )
     }.stateIn(
         scope = viewModelScope,

@@ -1,40 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="oneui_primary">#0381FE</color>
-    <color name="oneui_primary_dark">#006CE0</color>
-    <color name="oneui_surface">#FFFFFF</color>
-    <color name="oneui_surface_subtle">#F2F3F7</color>
-    <color name="oneui_text_primary">#010102</color>
-    <color name="oneui_text_secondary">#66666D</color>
-    <color name="oneui_divider">#1F000000</color>
+    <!-- One UI 8 Design / SESL tokens (Light Mode) -->
+    <color name="oneui_primary">@color/sesl_primary_color_light</color>
+    <color name="oneui_primary_dark">@color/sesl_primary_dark_color_light</color>
+    <color name="oneui_surface">@color/oui_des_background_color</color>
+    <color name="oneui_surface_subtle">@color/sesl_gray_L4</color>
+    <color name="oneui_text_primary">@color/oui_des_primary_text_color</color>
+    <color name="oneui_text_secondary">@color/sesl_secondary_text_color_light</color>
+    <color name="oneui_divider">@color/oui_des_list_divider_color</color>
 
     <!-- Status Pills (Light Mode) -->
     <color name="status_today_bg">#FFF0E0</color>
-    <color name="status_today_fg">#D95300</color>
+    <color name="status_today_fg">@color/oui_des_functional_orange_color</color>
 
     <color name="status_tomorrow_bg">#E3F1FF</color>
-    <color name="status_tomorrow_fg">#006CE0</color>
+    <color name="status_tomorrow_fg">@color/sesl_primary_dark_color_light</color>
 
-    <color name="status_upcoming_bg">#F0F2F6</color>
-    <color name="status_upcoming_fg">#49505C</color>
+    <color name="status_upcoming_bg">@color/sesl_gray_L4</color>
+    <color name="status_upcoming_fg">@color/sesl_text3_light</color>
 
     <color name="status_done_bg">#E6F7EF</color>
-    <color name="status_done_fg">#0E8A56</color>
+    <color name="status_done_fg">@color/oui_des_functional_green_color</color>
 
     <color name="grade_badge_bg">#E6F1FF</color>
-    <color name="grade_badge_fg">#006CE0</color>
+    <color name="grade_badge_fg">@color/sesl_primary_dark_color_light</color>
 
-    <color name="danger_fg">#D93025</color>
+    <color name="danger_fg">@color/oui_des_functional_red_color</color>
     <color name="danger_bg">#FDECEA</color>
 
     <!-- One UI form / chip colours -->
-    <color name="field_underline">#1F000000</color>
-    <color name="chip_bg">#F0F0F4</color>
-    <color name="chip_text">#010102</color>
-    <color name="chip_bg_selected">#0381FE</color>
-    <color name="chip_text_selected">#FFFFFF</color>
-    <!-- The sheet surface is pinned, not taken from the library theme: SESL surfaces move with
-         the device theme and the approved screenshots measured #FCFCFF here. -->
-    <color name="oneui_sheet_surface">#FCFCFF</color>
-    <!-- One UI text-field underline, measured from the Samsung reference dialog -->
+    <color name="field_underline">@color/oui_des_list_divider_color</color>
+    <color name="chip_bg">@color/sesl_btn_background_color_light</color>
+    <color name="chip_text">@color/sesl_btn_default_text_color_light</color>
+    <color name="chip_bg_selected">@color/sesl_primary_color_light</color>
+    <color name="chip_text_selected">@color/oui_des_btn_contained_primary_text</color>
 </resources>

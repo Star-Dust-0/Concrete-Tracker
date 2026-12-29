@@ -13,6 +13,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
 import com.stardust.mixtracker.BuildConfig
+import com.stardust.mixtracker.ConcreteTrackerApp
 import com.stardust.mixtracker.R
 import com.stardust.mixtracker.data.AppPreferences
 import com.stardust.mixtracker.notification.NotificationHelper
@@ -134,9 +135,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun rescheduleNotifications() {
-        val appContext = requireContext().applicationContext
-        lifecycleScope.launch(Dispatchers.IO) {
-            NotificationScheduler.rescheduleAll(appContext)
+        val app = requireContext().applicationContext as? ConcreteTrackerApp
+        if (app != null) {
+            app.rescheduleAllNotifications()
+        } else {
+            val appContext = requireContext().applicationContext
+            lifecycleScope.launch(Dispatchers.IO) {
+                NotificationScheduler.rescheduleAll(appContext)
+            }
         }
     }
 }

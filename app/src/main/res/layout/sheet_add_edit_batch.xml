@@ -17,7 +17,6 @@
     android:orientation="vertical">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
-        style="@style/OneUI.BottomSheet.DragHandle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
@@ -56,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="@string/field_mix_name"
-                android:textColor="@color/oneui_text_secondary"
+                android:textColor="?android:textColorSecondary"
                 android:textSize="12sp" />
 
             <androidx.appcompat.widget.AppCompatEditText
@@ -68,8 +67,6 @@
                 android:inputType="textCapSentences"
                 android:minHeight="48dp"
                 android:singleLine="true"
-                android:textColor="@color/oneui_text_primary"
-                android:textColorHint="@color/oneui_text_secondary"
                 android:textSize="16sp"
                 tools:ignore="Autofill" />
 
@@ -79,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="@string/field_project_name"
-                android:textColor="@color/oneui_text_secondary"
+                android:textColor="?android:textColorSecondary"
                 android:textSize="12sp" />
 
             <androidx.appcompat.widget.AppCompatEditText
@@ -91,8 +88,6 @@
                 android:inputType="textCapSentences"
                 android:minHeight="48dp"
                 android:singleLine="true"
-                android:textColor="@color/oneui_text_primary"
-                android:textColorHint="@color/oneui_text_secondary"
                 android:textSize="16sp"
                 tools:ignore="Autofill" />
 
@@ -109,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/field_pour_date"
-                    android:textColor="@color/oneui_text_secondary"
+                    android:textColor="?android:textColorSecondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -162,7 +157,7 @@
                     android:layout_height="20dp"
                     android:contentDescription="@string/field_pour_date"
                     app:srcCompat="@drawable/ic_oui_calendar"
-                    app:tint="@color/oneui_text_secondary" />
+                    app:tint="?android:textColorSecondary" />
 
                 <TextView
                     android:id="@+id/tv_selected_pour_date"
@@ -170,7 +165,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:textColor="@color/oneui_text_primary"
+                    android:textColor="?android:textColorPrimary"
                     android:textSize="16sp"
                     tools:text="السبت، 26 ديسمبر 2026" />
             </LinearLayout>
@@ -178,7 +173,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/oneui_divider" />
+                android:background="?seslDialogDivderColor" />
 
             <!-- Crushing schedule preview: read-only One UI rows (label start, date end) -->
             <TextView
@@ -186,7 +181,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="@string/preview_schedule_title"
-                android:textColor="@color/oneui_text_secondary"
+                android:textColor="?android:textColorSecondary"
                 android:textSize="12sp" />
 
             <LinearLayout
@@ -200,14 +195,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/stage_7_days"
-                    android:textColor="@color/oneui_text_secondary"
+                    android:textColor="?android:textColorSecondary"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tv_preview_7"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/oneui_text_primary"
+                    android:textColor="?android:textColorPrimary"
                     android:textSize="16sp"
                     tools:text="2027/01/02" />
             </LinearLayout>
@@ -215,7 +210,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/oneui_divider" />
+                android:background="?seslDialogDivderColor" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -228,14 +223,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/stage_28_days"
-                    android:textColor="@color/oneui_text_secondary"
+                    android:textColor="?android:textColorSecondary"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tv_preview_28"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/oneui_text_primary"
+                    android:textColor="?android:textColorPrimary"
                     android:textSize="16sp"
                     tools:text="2027/01/23" />
             </LinearLayout>
@@ -243,7 +238,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/oneui_divider" />
+                android:background="?seslDialogDivderColor" />
 
             <LinearLayout
                 android:id="@+id/preview_56_container"
@@ -259,14 +254,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/stage_56_days"
-                    android:textColor="@color/oneui_text_secondary"
+                    android:textColor="?android:textColorSecondary"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tv_preview_56"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/oneui_text_primary"
+                    android:textColor="?android:textColorPrimary"
                     android:textSize="16sp"
                     tools:text="2027/02/20" />
             </LinearLayout>
@@ -275,7 +270,7 @@
                 android:id="@+id/preview_56_divider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/oneui_divider"
+                android:background="?seslDialogDivderColor"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -297,7 +292,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/field_concrete_grade"
-                        android:textColor="@color/oneui_text_secondary"
+                        android:textColor="?android:textColorSecondary"
                         android:textSize="12sp" />
 
                     <LinearLayout
@@ -329,7 +324,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/field_cube_count"
-                        android:textColor="@color/oneui_text_secondary"
+                        android:textColor="?android:textColorSecondary"
                         android:textSize="12sp" />
 
                     <androidx.appcompat.widget.AppCompatEditText
@@ -342,7 +337,6 @@
                         android:minHeight="48dp"
                         android:singleLine="true"
                         android:text="6"
-                        android:textColor="@color/oneui_text_primary"
                         android:textSize="16sp"
                         tools:ignore="Autofill" />
                 </LinearLayout>
@@ -354,7 +348,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="@string/field_notes"
-                android:textColor="@color/oneui_text_secondary"
+                android:textColor="?android:textColorSecondary"
                 android:textSize="12sp" />
 
             <androidx.appcompat.widget.AppCompatEditText
@@ -365,8 +359,6 @@
                 android:hint="@string/field_notes_hint"
                 android:inputType="textCapSentences|textMultiLine"
                 android:minHeight="60dp"
-                android:textColor="@color/oneui_text_primary"
-                android:textColorHint="@color/oneui_text_secondary"
                 android:textSize="16sp"
                 tools:ignore="Autofill" />
 
@@ -389,7 +381,7 @@
             android:layout_height="1dp"
             android:layout_marginStart="22dp"
             android:layout_marginEnd="22dp"
-            android:background="@color/oneui_divider" />
+            android:background="?seslDialogDivderColor" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -405,7 +397,7 @@
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
                 android:text="@string/action_cancel"
-                android:textColor="@color/oneui_text_primary"
+                android:textColor="?android:textColorPrimary"
                 android:textSize="17sp"
                 android:textStyle="normal" />
 
@@ -413,7 +405,7 @@
                 android:layout_width="1dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center_vertical"
-                android:background="@color/oneui_divider" />
+                android:background="?seslDialogDivderColor" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btn_save"
@@ -424,7 +416,7 @@
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
                 android:text="@string/action_save"
-                android:textColor="@color/oneui_primary"
+                android:textColor="?attr/colorPrimary"
                 android:textSize="17sp"
                 android:textStyle="normal" />
         </LinearLayout>

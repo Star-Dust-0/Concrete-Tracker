@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ThemeMetaData FormatVersion="1.3" GuideVersion="1.4">
     <AppMetaData
-        Name="ConcreteTracker"
+        Name="MixTracker"
         TargetApi="26"
         TargetPackageName="com.stardust.mixtracker"
-        VersionCode="8"
-        VersionName="2.1.4">
+        VersionCode="13"
+        VersionName="2.2.3">
         <Include RefName="SESL" />
     </AppMetaData>
 </ThemeMetaData>

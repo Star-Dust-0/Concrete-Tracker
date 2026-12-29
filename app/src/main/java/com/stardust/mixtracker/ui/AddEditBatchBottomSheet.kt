@@ -1,10 +1,8 @@
 package com.stardust.mixtracker.ui
 
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.picker.app.SeslDatePickerDialog
@@ -19,9 +17,9 @@ import java.time.LocalDate
 
 /**
  * Add / edit sheet, built the way the One UI design library expects it:
- * [SemBottomSheetDialogFragment] supplies the sheet itself (expand behaviour, corners, blur,
- * tablet max width) and the theme supplies the library's enter / exit window animation, so this
- * class does not touch the dialog window at all.
+ * [SemBottomSheetDialogFragment] supplies the sheet itself (surface colour, expand behaviour,
+ * corners, blur, tablet max width) and the theme supplies the library's enter / exit window
+ * animation, so this class does not override the dialog surface or window at all.
  */
 class AddEditBatchBottomSheet : SemBottomSheetDialogFragment(R.layout.sheet_add_edit_batch) {
 
@@ -86,8 +84,8 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment(R.layout.sheet_add_
         }
 
         // The date the user picked survives a configuration change.
-        savedInstanceState?.getLong(STATE_EPOCH_DAY)?.let {
-            if (it != 0L) selectedDate = LocalDate.ofEpochDay(it)
+        if (savedInstanceState?.containsKey(STATE_EPOCH_DAY) == true) {
+            selectedDate = LocalDate.ofEpochDay(savedInstanceState.getLong(STATE_EPOCH_DAY))
         }
 
         binding.preview56Container.isVisible = enable56Day
@@ -174,16 +172,6 @@ class AddEditBatchBottomSheet : SemBottomSheetDialogFragment(R.layout.sheet_add_
         val today = LocalDate.now()
         binding.btnQuickToday.isSelected = selectedDate == today
         binding.btnQuickYesterday.isSelected = selectedDate == today.minusDays(1)
-    }
-
-    override fun onStart() {
-        super.onStart()
-        // Pin the sheet surface to one solid colour. The library draws it from SESL theme colours
-        // (and lets the window blur through), which shifts with the device theme; the approved
-        // screenshots measured #252528 in dark and #FCFCFF in light, and those are now fixed.
-        val surface = ContextCompat.getColor(requireContext(), R.color.oneui_sheet_surface)
-        dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            ?.backgroundTintList = ColorStateList.valueOf(surface)
     }
 
     override fun onDestroyView() {

@@ -18,6 +18,10 @@ class ConcreteTrackerApp : Application() {
         val prefs = AppPreferences(this)
         AppPreferences.applyThemeMode(prefs.themeMode)
         NotificationHelper.ensureChannel(this)
+        rescheduleAllNotifications()
+    }
+
+    fun rescheduleAllNotifications() {
         appScope.launch {
             NotificationScheduler.rescheduleAll(this@ConcreteTrackerApp)
         }
